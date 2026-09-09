@@ -1,0 +1,77 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "label": "M0-base",
+  "categories": {
+    "kannada_generation": [
+      {
+        "prompt": "ಕರ್ನಾಟಕದ ಬಗ್ಗೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.",
+        "response": "ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ. ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ. ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭ",
+        "seconds": 2.8744864463806152
+      }
+    ],
+    "kannada_qa": [
+      {
+        "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+        "response": "ಕೊಡುವಾಗಿ ಕಾಣಿಸಿದ್ದು?\n\nಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು ಕ್ರಿಂಗ್ ಕ್ರಿಂಗ್ ರಾಜಾವು. ಕೊಡುವಾಗಿ ಕಾಣಿಸಿದ್ದು.",
+        "seconds": 2.313692092895508
+      }
+    ],
+    "conversation_context_retention": [
+      {
+        "turns": [
+          {
+            "user": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+            "response": "ಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮ�",
+            "seconds": 2.650264024734497
+          },
+          {
+            "user": "ನನ್ನ ಹೆಸರು ಏನು?",
+            "response": "ಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮ�",
+            "seconds": 2.624209403991699
+          }
+        ]
+      }
+    ],
+    "code_mixing": [
+      {
+        "prompt": "ನಾಳೆ project submit ಮಾಡಬೇಕು.",
+        "response": "ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit",
+        "seconds": 2.613440752029419
+      },
+      {
+        "prompt": "ಈ model ಅನ್ನು fine-tune ಮಾಡೋಣ.",
+        "response": "೧೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦�",
+        "seconds": 2.6806232929229736
+      },
+      {
+        "prompt": "ನನಗೆ ಈ code ಅರ್ಥ ಆಗ್ತಿಲ್ಲ.",
+        "response": "ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿ",
+        "seconds": 2.6347298622131348
+      }
+    ],
+    "reasoning_kannada": [
+      {
+        "prompt": "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+        "response": "10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟಿದ್ದು. ಅವನು ಬಳಿ ಎಷ್ಟು ಉಳಿದವು 10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟಿದ್ದು.",
+        "seconds": 2.3985178470611572
+      }
+    ],
+    "english_comparison": [
+      {
+        "prompt": "Write a short paragraph about Karnataka.",
+        "response": "Karnataka is a state in southern India, known for its rich cultural heritage, stunning natural beauty, and vibrant cities. It is home to the famous temples of Hampi, the birthplace of the famous saint and philosopher, Sri Ramakrishna, and the picturesque beaches of Goa. The state is also famous for its cuisine, which includes dishes like biryani, dosa, and idli. Karnataka is also known for its music, with the famous Carnatic music being a significant part of the state's culture.",
+        "seconds": 1.8823351860046387
+      },
+      {
+        "prompt": "What is the capital of Karnataka?",
+        "response": "The capital of Karnataka is Bangalore.",
+        "seconds": 0.14644265174865723
+      },
+      {
+        "prompt": "Ramesh has 10 mangoes. He gave away 3 mangoes. How many does he have left?",
+        "response": "Ramesh has 10 mangoes and he gave away 3 mangoes. To find out how many he has left, we subtract the number of mangoes he gave away from the total number he had:\n\n10 mangoes - 3 mangoes = 7 mangoes\n\nRamesh has 7 mangoes left.",
+        "seconds": 1.2329580783843994
+      }
+    ]
+  }
+}
