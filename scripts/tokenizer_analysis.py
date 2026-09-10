@@ -15,7 +15,7 @@ by tokenization efficiency, by insufficient training exposure, or both.
 
 Usage:
     python scripts/tokenizer_analysis.py
-    python scripts/tokenizer_analysis.py --model Qwen/Qwen2.5-0.5B
+    python scripts/tokenizer_analysis.py --model Qwen/Qwen2.5-1.5B
 """
 
 import argparse
@@ -26,7 +26,7 @@ from transformers import AutoTokenizer
 
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
 
-DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B"
+DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B"
 
 # ---------------------------------------------------------------------------
 # Sample sets. These are intentionally small and hand-picked so the results
@@ -161,3 +161,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    

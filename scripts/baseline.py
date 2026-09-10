@@ -1,14 +1,14 @@
 """
 Stage 2 - Baseline Model Study.
 
-Runs the base Qwen2.5-0.5B model (NOT the Instruct version) against the
+Runs the base Qwen2.5-1.5B model (NOT the Instruct version) against the
 Kannada test battery described in the project doc, and records the raw
 outputs to a JSON file so every later checkpoint (M1, M2, ...) can be
 compared against this same fixed baseline.
 
 Usage:
     python scripts/baseline.py
-    python scripts/baseline.py --model Qwen/Qwen2.5-0.5B --max-new-tokens 200
+    python scripts/baseline.py --model Qwen/Qwen2.5-1.5B --max-new-tokens 200
 """
 
 import argparse
@@ -19,7 +19,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B"   #Qwen/Qwen2.5-0.5B" base model, not -Instruct
+DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B"  # base model, not -Instruct
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
 
 # ---------------------------------------------------------------------------
