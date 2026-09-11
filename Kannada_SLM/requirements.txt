@@ -1,0 +1,17 @@
+torch
+transformers
+datasets
+accelerate
+peft
+trl
+unsloth
+sentencepiece
+protobuf
+einops
+bitsandbytes
+huggingface_hub
+tqdm
+pandas
+numpy
+matplotlib
+jupyter

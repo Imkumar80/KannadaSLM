@@ -1,0 +1,101 @@
+"""
+Stage 4.6 - Select an exact token budget for the M1 CPT corpus.
+
+prepare_cpt.py measures how many tokens the full filtered/deduped corpus
+contains, but doesn't act on that number. This script does: it shuffles the
+existing train split, tokenizes documents cumulatively with the real
+tokenizer, and stops as soon as --target-tokens is reached -- giving us a
+precisely-sized, controlled corpus for the M1 experiment rather than
+"however much happened to survive filtering."
+
+Run this AFTER prepare_cpt.py.
+
+Usage:
+    python scripts/build_cpt_corpus.py
+    python scripts/build_cpt_corpus.py --target-tokens 50000000
+"""
+
+import argparse
+import json
+import random
+from pathlib import Path
+
+from transformers import AutoTokenizer
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TRAIN_IN = PROJECT_ROOT / "data" / "final" / "train.jsonl"
+VAL_IN = PROJECT_ROOT / "data" / "final" / "validation.jsonl"
+TRAIN_OUT = PROJECT_ROOT / "data" / "final" / "train_50M.jsonl"
+VAL_OUT = PROJECT_ROOT / "data" / "final" / "validation_50M.jsonl"
+
+DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B"
+
+
+def select_by_token_budget(docs, tokenizer, target_tokens, label):
+    random.shuffle(docs)
+    selected = []
+    total_tokens = 0
+    for doc in docs:
+        n_tokens = len(tokenizer.encode(doc["text"], add_special_tokens=False))
+        selected.append(doc)
+        total_tokens += n_tokens
+        if total_tokens >= target_tokens:
+            break
+    print(f"{label}: selected {len(selected):,} docs, {total_tokens:,} tokens "
+          f"(target was {target_tokens:,})")
+    if total_tokens < target_tokens:
+        print(f"  WARNING: ran out of documents before reaching the target. "
+              f"Only {total_tokens:,} tokens available -- go back to "
+              f"download_data.py and raise --max-chars.")
+    return selected, total_tokens
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--target-tokens", type=int, default=50_000_000)
+    parser.add_argument(
+        "--target-val-tokens", type=int, default=1_000_000,
+        help="Validation is for tracking CPT loss, not a big benchmark -- keep it small."
+    )
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    random.seed(args.seed)
+
+    print(f"Loading tokenizer: {args.model}")
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+
+    print(f"Reading {TRAIN_IN} ...")
+    with open(TRAIN_IN, "r", encoding="utf-8") as f:
+        train_docs = [json.loads(line) for line in f]
+    print(f"Reading {VAL_IN} ...")
+    with open(VAL_IN, "r", encoding="utf-8") as f:
+        val_docs = [json.loads(line) for line in f]
+
+    print(f"\nAvailable: {len(train_docs):,} train docs, {len(val_docs):,} val docs")
+
+    selected_train, train_tokens = select_by_token_budget(
+        train_docs, tokenizer, args.target_tokens, "Train"
+    )
+    selected_val, val_tokens = select_by_token_budget(
+        val_docs, tokenizer, args.target_val_tokens, "Validation"
+    )
+
+    with open(TRAIN_OUT, "w", encoding="utf-8") as f:
+        for doc in selected_train:
+            f.write(json.dumps(doc, ensure_ascii=False) + "\n")
+    with open(VAL_OUT, "w", encoding="utf-8") as f:
+        for doc in selected_val:
+            f.write(json.dumps(doc, ensure_ascii=False) + "\n")
+
+    print(f"\nFinal CPT corpus:")
+    print(f"  Train: {TRAIN_OUT} ({train_tokens:,} tokens)")
+    print(f"  Validation: {VAL_OUT} ({val_tokens:,} tokens)")
+    print(f"\nThis is the exact, controlled dataset to use for both the "
+          f"M1 (original tokenizer) and M1-T (extended tokenizer) CPT runs "
+          f"-- same documents, same token budget, only the tokenizer differs.")
+
+
+if __name__ == "__main__":
+    main()
