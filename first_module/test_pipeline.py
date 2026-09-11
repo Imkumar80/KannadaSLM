@@ -1,68 +1,75 @@
 """
-End-to-end sanity test for Module 1, streaming a real speech recording
-through the pipeline in place of a live microphone, with the mock
-encoder standing in for real SraVaani weights.
+End-to-end sanity test for Module 1, streaming live audio from your
+microphone through the pipeline with the real SraVaani-1.0 encoder.
 
-Audio: sample_audio/s0724-s0730.wav — a real speech example bundled
-with the official TEN-VAD repository (Apache-2.0), used here purely
-as a stand-in "live mic feed" since this sandbox has no microphone.
-A synthetic tone was tried first and rejected: TEN-VAD is a genuinely
-trained model and did not reliably classify synthetic tones/noise as
-speech, so real speech audio is what's used instead.
+This test captures audio in real-time from your microphone and processes it
+through the gated duplex voice stack:
+  1. TEN-VAD (Tier-0): reflex detection of speech/silence on 16ms hops
+  2. SraVaani-1.0 (Tier-1): gated encoding of speech regions only
 
 What this proves:
-  1. TEN-VAD, running as the real native library, correctly separates
-     speech from silence on real speech audio streamed through the
-     shared ring buffer.
-  2. The VAD's gate signal genuinely turns the encoder on and off in
-     lock-step with real speech/silence regions.
-  3. The reflex tier's per-hop processing time stays far under its
-     16ms real-time budget throughout, so it would never fall behind
-     a live stream regardless of what the encoder tier is doing.
-
-It does NOT prove SraVaani's real accuracy or the adapter's behavior —
-those depend on real weights this sandboxed environment can't fetch.
+  1. TEN-VAD correctly detects speech/silence on real live audio.
+  2. The VAD's gate signal gates the encoder on and off in lock-step.
+  3. Both tiers stay under their real-time budgets.
+  4. SraVaani-1.0 embeddings are produced and passed downstream.
 """
 
 import time
-import wave
 import numpy as np
+import sounddevice as sd
 
 import config
 from pipeline import VoiceInputPipeline
-
-WAV_PATH = "sample_audio/s0724-s0730.wav"
-
-
-def load_wav_int16_mono_16k(path: str) -> np.ndarray:
-    with wave.open(path, "rb") as w:
-        assert w.getframerate() == config.SAMPLE_RATE, "sample rate mismatch"
-        assert w.getnchannels() == 1, "expected mono"
-        assert w.getsampwidth() == 2, "expected 16-bit PCM"
-        raw = w.readframes(w.getnframes())
-    return np.frombuffer(raw, dtype=np.int16)
+from encoder_worker import SraVaani1Encoder
 
 
 def run():
-    audio = load_wav_int16_mono_16k(WAV_PATH)
-    duration_s = len(audio) / config.SAMPLE_RATE
-
-    pipeline = VoiceInputPipeline()
-    pipeline.start()
-
+    """Capture live audio from microphone and stream through the pipeline."""
+    
     print(f"Config: sample_rate={config.SAMPLE_RATE}Hz  "
           f"VAD hop={config.VAD_HOP_SIZE} samples ({config.VAD_HOP_MS:.1f}ms)  "
           f"SraVaani window={config.SRAVAANI_WINDOW_SAMPLES} samples "
           f"({config.SRAVAANI_LOOKAHEAD_MS}ms lookahead)")
-    print(f"Streaming {duration_s:.2f}s of real speech audio as if it were a live mic feed...\n")
+    print("\n=== Initializing SraVaani-1.0 encoder ===")
+    
+    # Create real encoder
+    encoder = SraVaani1Encoder()
+    
+    # Create pipeline with real encoder
+    pipeline = VoiceInputPipeline(encoder=encoder)
+    pipeline.start()
 
-    chunk_samples = int(config.SAMPLE_RATE * 0.02)  # 20ms slices, like a real streaming source
-    pos = 0
-    while pos < len(audio):
-        chunk = audio[pos : pos + chunk_samples]
-        pipeline.push_audio(chunk)
-        pos += chunk_samples
-        time.sleep(len(chunk) / config.SAMPLE_RATE)  # real-time pacing
+    print("\n=== Listening on microphone (press Ctrl+C to stop) ===\n")
+
+    chunk_samples = int(config.SAMPLE_RATE * 0.02)  # 20ms slices
+    
+    def audio_callback(indata, frames, time_info, status):
+        """Callback called by sounddevice whenever a chunk of audio is available."""
+        if status:
+            print(f"Audio status: {status}")
+        
+        # indata is float32 in [-1, 1]; convert to int16
+        audio_int16 = (indata[:, 0] * 32767).astype(np.int16)
+        pipeline.push_audio(audio_int16)
+
+    try:
+        # Open microphone stream with callback
+        with sd.InputStream(
+            samplerate=config.SAMPLE_RATE,
+            channels=1,
+            blocksize=chunk_samples,
+            callback=audio_callback,
+        ):
+            print("Microphone stream open. Speak now (press Ctrl+C to stop)...\n")
+            # Keep the stream open; press Ctrl+C to stop
+            try:
+                # signal.pause() doesn't work on Windows, so we use a simple blocking loop
+                while True:
+                    time.sleep(0.1)
+            except KeyboardInterrupt:
+                pass
+    except KeyboardInterrupt:
+        pass
 
     time.sleep(0.3)  # let the tail end drain through both workers
     pipeline.stop()

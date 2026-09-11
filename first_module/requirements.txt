@@ -1,7 +1,6 @@
 numpy
 ten-vad
-# For real microphone capture on your own machine (not needed in this sandbox):
-# sounddevice
-# For the real SraVaani-0.5-live backend, once you have model access:
-# torch
-# nemo_toolkit[asr]   # or the specific loader the SraVaani model card documents
+sounddevice
+torch
+transformers
+hf-transfer

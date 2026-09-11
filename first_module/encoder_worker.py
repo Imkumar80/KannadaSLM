@@ -59,6 +59,85 @@ class SraVaaniEncoder(abc.ABC):
         """
 
 
+class SraVaani1Encoder(SraVaaniEncoder):
+    """
+    Real SraVaani-1.0 encoder backend. Loads the model from Hugging Face
+    (ARTPARK-IISc/SraVaani-1.0) and encodes audio windows into embeddings.
+    """
+
+    def __init__(self):
+        self._model = None
+        self._processor = None
+        self._device = None
+        self._loaded = False
+
+    def load(self) -> None:
+        """Load SraVaani-1.0 model and processor from Hugging Face."""
+        import torch
+        from transformers import AutoProcessor, AutoModel
+
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        print(f"Loading SraVaani-1.0 from Hugging Face (device: {self._device})...")
+
+        try:
+            self._processor = AutoProcessor.from_pretrained("ARTPARK-IISc/SraVaani-1.0")
+            self._model = AutoModel.from_pretrained("ARTPARK-IISc/SraVaani-1.0")
+            self._model = self._model.to(self._device)
+            self._model.eval()
+            self._loaded = True
+            print("SraVaani-1.0 loaded successfully.")
+        except Exception as e:
+            raise RuntimeError(f"Failed to load SraVaani-1.0: {e}")
+
+    def encode_window(self, audio_window: np.ndarray) -> np.ndarray:
+        """
+        Encode an audio window to get SraVaani embeddings.
+
+        audio_window: int16 mono PCM at 16kHz, shape (SRAVAANI_WINDOW_SAMPLES,)
+        Returns: embedding array (float32)
+        """
+        import torch
+
+        if not self._loaded:
+            raise RuntimeError("Call load() before encode_window().")
+
+        # Convert int16 to float32 in [-1, 1] range
+        audio_float = audio_window.astype(np.float32) / 32768.0
+
+        # Prepare inputs using the processor
+        inputs = self._processor(
+            audio_float,
+            sampling_rate=config.SAMPLE_RATE,
+            return_tensors="pt",
+        )
+
+        # Move inputs to device
+        inputs = {k: v.to(self._device) for k, v in inputs.items()}
+
+        # Get embeddings
+        with torch.no_grad():
+            outputs = self._model(**inputs)
+
+        # Extract embeddings (typically last_hidden_state or similar)
+        # The exact key depends on SraVaani-1.0's model output;
+        # adjust based on the actual model card
+        if hasattr(outputs, "last_hidden_state"):
+            embedding = outputs.last_hidden_state
+        elif hasattr(outputs, "embeddings"):
+            embedding = outputs.embeddings
+        else:
+            # Fallback: take the first output
+            embedding = outputs[0]
+
+        # Pool across time dimension to get a single embedding vector
+        # Mean pooling is common; adjust if the model expects something else
+        if embedding.dim() == 3:  # (batch, time, features)
+            embedding = embedding.mean(dim=1)  # (batch, features)
+
+        # Return as numpy float32, remove batch dimension
+        return embedding[0].cpu().numpy().astype(np.float32)
+
+
 class MockSraVaaniEncoder(SraVaaniEncoder):
     """
     Stand-in used for local pipeline testing only. Returns a

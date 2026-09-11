@@ -13,7 +13,7 @@ import numpy as np
 import config
 from ring_buffer import AudioRingBuffer
 from vad_worker import VadWorker
-from encoder_worker import EncoderWorker, SraVaaniEncoder, MockSraVaaniEncoder
+from encoder_worker import EncoderWorker, SraVaaniEncoder, MockSraVaaniEncoder, SraVaani1Encoder
 
 
 class VoiceInputPipeline:
