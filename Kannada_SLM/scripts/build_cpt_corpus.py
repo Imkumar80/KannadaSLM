@@ -58,6 +58,14 @@ def main():
         "--target-val-tokens", type=int, default=1_000_000,
         help="Validation is for tracking CPT loss, not a big benchmark -- keep it small."
     )
+    parser.add_argument(
+        "--train-output", default=str(TRAIN_OUT),
+        help="Output JSONL path for the selected training documents."
+    )
+    parser.add_argument(
+        "--validation-output", default=str(VAL_OUT),
+        help="Output JSONL path for the selected validation documents."
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -82,16 +90,20 @@ def main():
         val_docs, tokenizer, args.target_val_tokens, "Validation"
     )
 
-    with open(TRAIN_OUT, "w", encoding="utf-8") as f:
+    train_out = Path(args.train_output)
+    validation_out = Path(args.validation_output)
+    train_out.parent.mkdir(parents=True, exist_ok=True)
+    validation_out.parent.mkdir(parents=True, exist_ok=True)
+    with open(train_out, "w", encoding="utf-8") as f:
         for doc in selected_train:
             f.write(json.dumps(doc, ensure_ascii=False) + "\n")
-    with open(VAL_OUT, "w", encoding="utf-8") as f:
+    with open(validation_out, "w", encoding="utf-8") as f:
         for doc in selected_val:
             f.write(json.dumps(doc, ensure_ascii=False) + "\n")
 
     print(f"\nFinal CPT corpus:")
-    print(f"  Train: {TRAIN_OUT} ({train_tokens:,} tokens)")
-    print(f"  Validation: {VAL_OUT} ({val_tokens:,} tokens)")
+    print(f"  Train: {train_out} ({train_tokens:,} tokens)")
+    print(f"  Validation: {validation_out} ({val_tokens:,} tokens)")
     print(f"\nThis is the exact, controlled dataset to use for both the "
           f"M1 (original tokenizer) and M1-T (extended tokenizer) CPT runs "
           f"-- same documents, same token budget, only the tokenizer differs.")

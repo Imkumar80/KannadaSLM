@@ -1,0 +1,92 @@
+{
+  "device": "cuda",
+  "prompts": {
+    "capital_fragment": {
+      "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ",
+      "expected_terms": [
+        "ಬೆಂಗಳೂರು",
+        "ಬೆಂಗಳೂರಿನ"
+      ]
+    },
+    "city_fragment": {
+      "prompt": "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ",
+      "expected_terms": [
+        "ರಾಜಧಾನಿ"
+      ]
+    }
+  },
+  "decoding": {
+    "greedy": {
+      "do_sample": false,
+      "repetition_penalty": 1.0
+    },
+    "sampled_controlled": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "repetition_penalty": 1.1
+    }
+  },
+  "runs": {
+    "base": {
+      "greedy": {
+        "capital_fragment": {
+          "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ",
+          "response": "ಮುಂಬಾ ಮುಂಬಾ ಕ್ರಿಂಗ್ ಅಂಬಾ ಕ್ರಿಂಗ್ ಕ್ರಿ�",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.2
+        },
+        "city_fragment": {
+          "prompt": "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ",
+          "response": "ಲ್ಲಿ ನಿರ್ವಹಿಸಿದ ಕಾರ್ಯಾಗಾರಗಳು\nಬೆಂಗಳೂರು ಕರ್",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        }
+      },
+      "sampled_controlled": {
+        "capital_fragment": {
+          "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ",
+          "response": "ಯ ಕಂಪನಿಗಳು\n\nKarnataka is the largest state in India by area and third-largest by population. It has a coastline of 1,506 km (934 mi) with its western boundary adjoining those of Tamil Nadu and",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        },
+        "city_fragment": {
+          "prompt": "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ",
+          "response": "ಲ್ಲಿ ನಡೆಯಾವ ದೇಶವನ್ನು ಮತ್ತು ಪ್ರಭಾವವನ್ನು ಅಥವಾ ಸ",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        }
+      }
+    },
+    "M1-1M": {
+      "greedy": {
+        "capital_fragment": {
+          "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ",
+          "response": "ಸಾಧ್ಯವಾಗಿ ಸಾಧ್ಯವಾಗಿ ಸಾಧ್ಯವಾಗಿ ಸಾಧ್ಯವಾಗಿ",
+          "contains_expected_term": false,
+          "repetition_ratio": 1.0
+        },
+        "city_fragment": {
+          "prompt": "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ",
+          "response": "ಲ್ಲಿ ಕುರಿತು ನಿರ್ಮಾಣ ಕ್ರಿಯೆ ನೀಡಿದ್ದಾರೆ. ಕುರ",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        }
+      },
+      "sampled_controlled": {
+        "capital_fragment": {
+          "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ",
+          "response": "ಬೆಳಗಿಸಲಾಗಿದೆ. ಕಂಡು ತಮ್ಮ ಪ್ರಾಣಿಯ ಮತ್ತು ಅವಾಹ�",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        },
+        "city_fragment": {
+          "prompt": "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ",
+          "response": "ಲ್ಲಿ ಮತ್ತು ಪಾಲ್ಯಾಪಣ್ ಕ್ರಮವನ್ನು ಸಾರ್ಕ್ರಿಯೇಸ�",
+          "contains_expected_term": false,
+          "repetition_ratio": 0.0
+        }
+      }
+    }
+  }
+}
