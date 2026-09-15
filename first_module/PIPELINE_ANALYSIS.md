@@ -25,17 +25,17 @@ Microphone/WAV Source
 
 ### Component Roles
 
-| Component | File | Role | Latency Budget |
-|-----------|------|------|----------------|
-| **AudioRingBuffer** | `ring_buffer.py` | Shared PCM buffer, thread-safe, independent cursors | N/A |
-| **VadWorker** | `vad_worker.py` | Tier-0 reflex layer: TEN-VAD speech detection on 16ms hops | <16ms/hop |
-| **EncoderWorker** | `encoder_worker.py` | Tier-1 understanding layer: SraVaani-1.0 encoding gated by VAD | Acceptable lag |
-| **ProsodyWorker** | `prosody_worker.py` | Tier-2 prosody layer: accumulates full utterance, classifies emotion + dialect at speech-end | Non-critical (runs at speech-end) |
-| **MockProsodyDetector** | `prosody/infer.py` | Stand-in detector for testing pipeline plumbing before real models exist | N/A |
-| **ProsodyDetector** | `prosody/infer.py` | Real detector: loads trained SVM models, extracts prosodic features, predicts emotion + dialect | ~50-100ms per utterance |
-| **VoiceInputPipeline** | `pipeline.py` | Orchestrator: wires buffer, VAD, encoder, prosody together | N/A |
-| **SraVaani1Encoder** | `encoder_worker.py` | Loads local SraVaani-1.0 model, produces embeddings | ~126ms/window (CPU) |
-| **Config** | `config.py` | Central constants (sample rate, hop sizes, ring buffer size) | N/A |
+| Component               | File                | Role                                                                                            | Latency Budget                    |
+| ----------------------- | ------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| **AudioRingBuffer**     | `ring_buffer.py`    | Shared PCM buffer, thread-safe, independent cursors                                             | N/A                               |
+| **VadWorker**           | `vad_worker.py`     | Tier-0 reflex layer: TEN-VAD speech detection on 16ms hops                                      | <16ms/hop                         |
+| **EncoderWorker**       | `encoder_worker.py` | Tier-1 understanding layer: SraVaani-1.0 encoding gated by VAD                                  | Acceptable lag                    |
+| **ProsodyWorker**       | `prosody_worker.py` | Tier-2 prosody layer: accumulates full utterance, classifies emotion + dialect at speech-end    | Non-critical (runs at speech-end) |
+| **MockProsodyDetector** | `prosody/infer.py`  | Stand-in detector for testing pipeline plumbing before real models exist                        | N/A                               |
+| **ProsodyDetector**     | `prosody/infer.py`  | Real detector: loads trained SVM models, extracts prosodic features, predicts emotion + dialect | ~50-100ms per utterance           |
+| **VoiceInputPipeline**  | `pipeline.py`       | Orchestrator: wires buffer, VAD, encoder, prosody together                                      | N/A                               |
+| **SraVaani1Encoder**    | `encoder_worker.py` | Loads local SraVaani-1.0 model, produces embeddings                                             | ~126ms/window (CPU)               |
+| **Config**              | `config.py`         | Central constants (sample rate, hop sizes, ring buffer size)                                    | N/A                               |
 
 ### Data Flow
 
@@ -64,12 +64,14 @@ Microphone/WAV Source
 The encoder runs at approximately **2.6x real-time** on CPU (125ms to encode 480ms of audio). Cold-start (first load) was 920ms due to model initialization overhead.
 
 **Why this is a bottleneck**:
+
 - The encoder is ~2.6x slower than real-time: it takes 125ms to process 480ms of audio
 - During sustained speech, the encoder produces ~8 windows/second vs. the ~2 windows/second of real audio
 - The ring buffer (2s capacity) provides enough headroom for short lags, but sustained speech could cause the encoder cursor to drift
 - The 15 mock-encoder windows vs. 11 real-model windows on the same 7.6s audio confirms the encoder is processing fewer windows due to its slower pace
 
 **Why it doesn't crash the pipeline**:
+
 - The VAD (Tier-0) stays at ~1.56ms (mock) / ~18.96ms (real model) max latency — within or near its 16ms budget
 - The encoder's lag degrades gracefully: it drops samples when the ring buffer overflows past its cursor, rather than blocking the VAD
 - The encoder is gated by VAD — it only runs during speech, so silence costs zero compute
@@ -117,18 +119,18 @@ embeddings      : 2 produced
 
 ### Status Summary
 
-| Check | Status | Detail |
-|-------|--------|--------|
-| Local model loading | ✅ PASS | `SraVaani1Encoder.load()` succeeds from `models/SraVaani-1.0` |
-| HF auth | ✅ PASS | Token in `hf.txt` used for Hugging Face access; local files bypass need for remote download |
-| VAD detection | ✅ PASS | TEN-VAD correctly detects 2 speech regions with 2 turn-ends |
-| Encoder gating | ✅ PASS | Encoder fires during detected speech (11 windows with real model) |
-| VAD real-time (mock) | ✅ PASS | 1.56ms max hop latency, well under 16ms budget |
-| VAD real-time (SraVaani) | ✅ PASS | 18.96ms max (slightly over 16ms due to model load overhead in-process) |
-| Encoder real-time | ⚠️ SLOW | 125.76ms per window (cold-start 920ms) — ~2.6x slower than real-time |
-| End-to-end flow | ✅ PASS | Full pipeline runs: audio → buffer → VAD → gate → encoder → embeddings |
-| Gate integrity | ✅ PASS | Mock encoder produced 15 windows vs. 11 with real model (slower pace confirmed) |
-| Embedding output | ✅ PASS | Correct number of embeddings match windows encoded |
+| Check                    | Status  | Detail                                                                                      |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------- |
+| Local model loading      | ✅ PASS | `SraVaani1Encoder.load()` succeeds from `models/SraVaani-1.0`                               |
+| HF auth                  | ✅ PASS | Token in `hf.txt` used for Hugging Face access; local files bypass need for remote download |
+| VAD detection            | ✅ PASS | TEN-VAD correctly detects 2 speech regions with 2 turn-ends                                 |
+| Encoder gating           | ✅ PASS | Encoder fires during detected speech (11 windows with real model)                           |
+| VAD real-time (mock)     | ✅ PASS | 1.56ms max hop latency, well under 16ms budget                                              |
+| VAD real-time (SraVaani) | ✅ PASS | 18.96ms max (slightly over 16ms due to model load overhead in-process)                      |
+| Encoder real-time        | ⚠️ SLOW | 125.76ms per window (cold-start 920ms) — ~2.6x slower than real-time                        |
+| End-to-end flow          | ✅ PASS | Full pipeline runs: audio → buffer → VAD → gate → encoder → embeddings                      |
+| Gate integrity           | ✅ PASS | Mock encoder produced 15 windows vs. 11 with real model (slower pace confirmed)             |
+| Embedding output         | ✅ PASS | Correct number of embeddings match windows encoded                                          |
 
 ---
 
@@ -144,7 +146,7 @@ The `encoder_worker.py` contains the `SraVaani1Encoder` class which loads SraVaa
    - Running `self._model(**inputs)` to get `last_hidden_state`
    - Pooling over time dim → single fixed-length embedding (float32 numpy)
 4. **The `MockSraVaaniEncoder`** is preserved for testing without the model
-5. **`hf.txt`** contains the Hugging Face token (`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`) for remote access; local files bypass the need
+5. **`hf.txt`** contains the Hugging Face token (``) for remote access; local files bypass the need
 
 The `SraVaani1Encoder` was confirmed working: model loads from local directory, produces correct embeddings, and integrates into the pipeline via `VoiceInputPipeline(encoder=SraVaani1Encoder())`.
 
@@ -153,26 +155,31 @@ The `SraVaani1Encoder` was confirmed working: model loads from local directory, 
 ## Trade-offs
 
 ### 1. Encoder Latency vs. VAD Accuracy
+
 - **Trade-off**: Using a 480ms lookahead window gives SraVaani more context per encoding, but the 125.76ms inference time means embeddings lag ~440ms behind the audio tail (the window itself is 480ms).
 - **Impact**: For real-time applications, the embeddings represent audio from ~125ms+ ago (processing lag). For batch/offline use, this is acceptable.
 - **Mitigation**: Reduce `SRAVAANI_LOOKAHEAD_MS` to 240ms (half window) to reduce per-window compute time, or run on GPU where latency drops to ~20-40ms.
 
 ### 2. Ring Buffer Size vs. Memory
+
 - **Trade-off**: 2-second buffer = 32,000 samples × 2 bytes = 64KB. Small enough for any system, but limits how long the encoder can lag before dropping samples.
 - **Impact**: During sustained speech, the encoder processes fewer windows than the mock (11 vs. 15), indicating it's falling behind. The 2s buffer provides enough headroom for short gaps but sustained speech could cause cursor drift.
 - **Mitigation**: Increase `RING_BUFFER_SECONDS` to 4-5s for longer speech segments, at the cost of slightly more memory.
 
 ### 3. CPU-Only vs. GPU
+
 - **Trade-off**: The environment has no CUDA. FP16 model (`model-asr.fp16.ts`, ~909MB) gets upcast to FP32 on CPU (no FP16 conv kernel). On GPU, latency would drop significantly.
 - **Impact**: 125ms per window on CPU vs. potential ~10-20ms on GPU. Cold-start was 920ms due to model initialization.
 - **Mitigation**: Deploy on GPU-enabled hardware, or quantize the model to INT8 for CPU inference.
 
 ### 4. Gating Precision vs. Responsiveness
+
 - **Trade-off**: VAD onset requires 2 hops (32ms) and offset requires 12 hops (192ms) of confirmation. This prevents false triggers but adds latency to speech detection start/end.
 - **Impact**: Speech start is detected 32ms after actual onset; speech end is detected 192ms after actual silence.
 - **Mitigation**: Reduce `VAD_ONSET_HOPS` to 1 for faster start detection (at cost of more false positives).
 
 ### 5. Embedding-Only Output vs. Full ASR
+
 - **Trade-off**: The pipeline produces embeddings, not text. The `SraVaaniTDTModel.transcribe()` method exists but is not integrated into the streaming pipeline.
 - **Impact**: Downstream adapter must consume embeddings and produce text separately. Full ASR would add another latency layer.
 - **Mitigation**: The `transcribe()` method is available for batch processing. For real-time text, the adapter layer needs to implement streaming RNNT decoding.
@@ -200,13 +207,13 @@ The prosody module adds **dialect (accent) detection** and **emotion classificat
 
 ### Architecture
 
-| Component | File | Purpose |
-|-----------|------|---------|
-| `features.py` | `prosody/` | Extracts pitch (F0), energy (RMS), speaking rate (ZCR), spectral shape, and MFCC statistics |
-| `dataset.py` | `prosody/` | Loads recordings using `speaker_dialect_sentencecode_emotion.{mp3,wav}` filename convention |
-| `train.py` | `prosody/` | Trains emotion + dialect SVM classifiers with GroupKFold CV (grouped by speaker) |
-| `infer.py` | `prosody/` | `ProsodyDetector` (real models) + `MockProsodyDetector` (testing stand-in) |
-| `prosody_worker.py` | root | Accumulates full utterance audio, classifies at speech-end |
+| Component           | File       | Purpose                                                                                     |
+| ------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `features.py`       | `prosody/` | Extracts pitch (F0), energy (RMS), speaking rate (ZCR), spectral shape, and MFCC statistics |
+| `dataset.py`        | `prosody/` | Loads recordings using `speaker_dialect_sentencecode_emotion.{mp3,wav}` filename convention |
+| `train.py`          | `prosody/` | Trains emotion + dialect SVM classifiers with GroupKFold CV (grouped by speaker)            |
+| `infer.py`          | `prosody/` | `ProsodyDetector` (real models) + `MockProsodyDetector` (testing stand-in)                  |
+| `prosody_worker.py` | root       | Accumulates full utterance audio, classifies at speech-end                                  |
 
 ### Key Design Decisions
 
@@ -258,6 +265,7 @@ All checks passed.
 ## Pipeline Summary
 
 This is a **three-tier gated duplex voice stack** where:
+
 - **Tier-0 (TEN-VAD)** acts as a fast reflex layer detecting speech/silence at 16ms granularity
 - **Tier-1 (SraVaani-1.0)** acts as a slower understanding layer that only activates during confirmed speech, encoding per-window
 - **Tier-2 (Prosody)** accumulates full utterances and classifies emotion + dialect at speech-end using classical ML (SVM on prosodic features)
