@@ -31,6 +31,16 @@ VAD_OFFSET_HOPS = 12    # ~192ms of silence to confirm speech has ended (turn-en
 SRAVAANI_LOOKAHEAD_MS = 480
 SRAVAANI_WINDOW_SAMPLES = int(SAMPLE_RATE * SRAVAANI_LOOKAHEAD_MS / 1000)
 
+# If the encoder falls this far behind the live write position (in ms of
+# un-encoded backlog), it proactively jumps forward to the freshest
+# available window instead of grinding through increasingly stale audio.
+# This trades "hearing everything" for "never falling further and further
+# behind" — the right trade for a live assistant, where stale
+# understanding is worse than a dropped fragment. Set relative to the
+# window size so it scales sensibly if lookahead changes.
+ENCODER_MAX_LAG_MS = 2 * SRAVAANI_LOOKAHEAD_MS
+ENCODER_MAX_LAG_SAMPLES = int(SAMPLE_RATE * ENCODER_MAX_LAG_MS / 1000)
+
 # --- Shared ring buffer -----------------------------------------------------
 # Must comfortably hold the largest consumer's window (SraVaani's lookahead)
 # plus margin, even though TEN-VAD only ever looks at a tiny slice of it.

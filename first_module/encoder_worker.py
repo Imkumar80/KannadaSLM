@@ -32,12 +32,18 @@ you've checked the model card yourself.
 """
 
 import abc
+import importlib.util
+import os
+import sys
 import threading
 import time
+import logging
 import numpy as np
 
 import config
 from ring_buffer import AudioRingBuffer
+
+logger = logging.getLogger("voice_stack.encoder")
 
 
 class SraVaaniEncoder(abc.ABC):
@@ -72,22 +78,40 @@ class SraVaani1Encoder(SraVaaniEncoder):
         self._loaded = False
 
     def load(self) -> None:
-        """Load SraVaani-1.0 model and processor from Hugging Face."""
+        """Load the local SraVaani-1.0 model package from the project models directory."""
         import torch
-        from transformers import AutoProcessor, AutoModel
 
         self._device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"Loading SraVaani-1.0 from Hugging Face (device: {self._device})...")
+        model_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "models", "SraVaani-1.0"))
+        print(f"Loading local SraVaani-1.0 checkpoint from {model_dir} (device: {self._device})...")
 
         try:
-            self._processor = AutoProcessor.from_pretrained("ARTPARK-IISc/SraVaani-1.0")
-            self._model = AutoModel.from_pretrained("ARTPARK-IISc/SraVaani-1.0")
+            pkg_name = "sravaani_local_pkg"
+            if pkg_name not in sys.modules:
+                package = type(sys)(pkg_name)
+                package.__path__ = [model_dir]
+                sys.modules[pkg_name] = package
+
+            for module_name in ["configuration_sravaani", "modeling_sravaani", "processing_sravaani"]:
+                module_path = os.path.join(model_dir, f"{module_name}.py")
+                full_name = f"{pkg_name}.{module_name}"
+                if full_name not in sys.modules:
+                    spec = importlib.util.spec_from_file_location(full_name, module_path)
+                    module = importlib.util.module_from_spec(spec)
+                    sys.modules[full_name] = module
+                    spec.loader.exec_module(module)
+
+            from sravaani_local_pkg.modeling_sravaani import SraVaaniTDTModel
+            from sravaani_local_pkg.processing_sravaani import SraVaaniProcessor
+
+            self._processor = SraVaaniProcessor.from_pretrained(model_dir)
+            self._model = SraVaaniTDTModel.from_pretrained(model_dir)
             self._model = self._model.to(self._device)
             self._model.eval()
             self._loaded = True
             print("SraVaani-1.0 loaded successfully.")
         except Exception as e:
-            raise RuntimeError(f"Failed to load SraVaani-1.0: {e}")
+            raise RuntimeError(f"Failed to load local SraVaani-1.0: {e}")
 
     def encode_window(self, audio_window: np.ndarray) -> np.ndarray:
         """
@@ -114,27 +138,26 @@ class SraVaani1Encoder(SraVaaniEncoder):
         # Move inputs to device
         inputs = {k: v.to(self._device) for k, v in inputs.items()}
 
-        # Get embeddings
+        # Get model outputs using the local SraVaani-1.0 custom ASR model
         with torch.no_grad():
             outputs = self._model(**inputs)
 
-        # Extract embeddings (typically last_hidden_state or similar)
-        # The exact key depends on SraVaani-1.0's model output;
-        # adjust based on the actual model card
+        # The local model's forward() returns ModelOutput(last_hidden_state=enc, ...)
         if hasattr(outputs, "last_hidden_state"):
             embedding = outputs.last_hidden_state
         elif hasattr(outputs, "embeddings"):
             embedding = outputs.embeddings
-        else:
-            # Fallback: take the first output
+        elif isinstance(outputs, (tuple, list)) and len(outputs) > 0:
             embedding = outputs[0]
+        else:
+            raise RuntimeError(f"Unsupported SraVaani-1.0 output type: {type(outputs)}")
 
-        # Pool across time dimension to get a single embedding vector
-        # Mean pooling is common; adjust if the model expects something else
-        if embedding.dim() == 3:  # (batch, time, features)
-            embedding = embedding.mean(dim=1)  # (batch, features)
+        # Pool over time dimension to obtain a single fixed-length embedding
+        if embedding.dim() == 3:
+            embedding = embedding.mean(dim=1)
+        if embedding.dim() > 2:
+            embedding = embedding.reshape(embedding.shape[0], -1)
 
-        # Return as numpy float32, remove batch dimension
         return embedding[0].cpu().numpy().astype(np.float32)
 
 
@@ -166,10 +189,22 @@ class MockSraVaaniEncoder(SraVaaniEncoder):
 
 
 class EncoderWorker:
-    def __init__(self, ring_buffer: AudioRingBuffer, encoder: SraVaaniEncoder, on_embedding=None):
+    def __init__(
+        self,
+        ring_buffer: AudioRingBuffer,
+        encoder: SraVaaniEncoder,
+        on_embedding=None,
+        on_overflow=None,
+    ):
         self._buf = ring_buffer
         self._encoder = encoder
         self._on_embedding = on_embedding or (lambda emb, t_ms: None)
+        # Fired whenever the encoder was too far behind and had to skip
+        # forward instead of processing stale backlog. Wire this to
+        # logging, metrics, or a UI indicator in a real deployment —
+        # frequent firing means your encoder can't keep up with live
+        # speech and needs a faster backend (e.g. GPU) or a shorter window.
+        self._on_overflow = on_overflow or (lambda lag_ms, skipped_samples: None)
 
         self._cursor = self._buf.new_cursor()
         self._gate_open = threading.Event()  # set() by VadWorker.on_gate_change(True)
@@ -178,6 +213,8 @@ class EncoderWorker:
 
         self.windows_encoded = 0
         self.last_latency_ms = 0.0
+        self.windows_skipped = 0        # proactive catch-up skips (this class's own policy)
+        self.samples_hard_dropped = 0   # reactive drops (buffer already overwrote them)
 
     def set_gate(self, is_open: bool):
         """Wire this to VadWorker(on_gate_change=...). Never call from Tier-0's own wait path."""
@@ -202,16 +239,45 @@ class EncoderWorker:
             if not self._gate_open.wait(timeout=0.2):
                 continue
 
+            # Proactive catch-up: if we're already sitting on more backlog
+            # than our lag budget allows, jump forward to the freshest
+            # window instead of grinding through stale audio and falling
+            # further behind with every window we process. This is a
+            # controlled, counted skip — distinct from the buffer's own
+            # reactive overwrite handling below, which only kicks in once
+            # data is already gone.
+            current_write_pos = self._buf.write_position()
+            lag_samples = current_write_pos - self._cursor
+            if lag_samples > config.ENCODER_MAX_LAG_SAMPLES:
+                skipped = lag_samples - window
+                new_cursor = current_write_pos - window
+                lag_ms = 1000 * lag_samples / config.SAMPLE_RATE
+                logger.warning(
+                    "Encoder falling behind (%.0fms backlog) — skipping forward, "
+                    "discarding %d stale samples. Consider a faster backend (GPU) "
+                    "or a shorter SraVaani window.",
+                    lag_ms,
+                    skipped,
+                )
+                self.windows_skipped += 1
+                self._on_overflow(lag_ms, skipped)
+                self._cursor = new_cursor
+
             samples, self._cursor, dropped = self._buf.read(
                 self._cursor, window, block=True, timeout=0.5
             )
             if samples is None:
                 continue
-            if not self._gate_open.is_set():
-                # Speech ended while we were waiting for a full window;
-                # still encode what we captured, VAD's offset debounce
-                # already confirmed this was a real utterance.
-                pass
+            if dropped > 0:
+                # The buffer itself had to overwrite data we hadn't read yet —
+                # this is the hard-overwrite case the proactive skip above is
+                # meant to prevent from ever being reached in practice.
+                self.samples_hard_dropped += dropped
+                logger.warning(
+                    "Ring buffer overwrote %d un-encoded samples before the "
+                    "encoder could read them.", dropped
+                )
+                self._on_overflow(1000 * dropped / config.SAMPLE_RATE, dropped)
 
             t0 = time.perf_counter()
             embedding = self._encoder.encode_window(samples)

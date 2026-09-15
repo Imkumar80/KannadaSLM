@@ -82,6 +82,9 @@ def run():
     print(f"Speech-end events:          {sum(1 for e in pipeline.speech_events if e[0]=='end')}")
     print(f"Encoder windows produced:   {pipeline.encoder_worker.windows_encoded}")
     print(f"Encoder last latency:       {pipeline.encoder_worker.last_latency_ms:.3f} ms")
+    print(f"Prosody utterances processed: {pipeline.prosody_worker.utterances_processed}")
+    for ts, result in pipeline.prosody_results:
+        print(f"  -> {result}")
 
     # --- assertions -----------------------------------------------------
     starts = [e for e in pipeline.speech_events if e[0] == "start"]

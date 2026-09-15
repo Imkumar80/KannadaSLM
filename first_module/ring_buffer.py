@@ -10,7 +10,7 @@ Design intent (per project decisions):
     why a ring buffer is used instead of a queue: a queue implies
     single-consumer semantics.
   - The writer never blocks on a slow reader. If a reader falls behind
-    by more than the buffer's capacity, its cursor is advanced to the
+    by more than the buffer capacity, its cursor is advanced to the
     oldest still-available sample and it is told how many samples it
     dropped, so slow consumers degrade gracefully instead of
     corrupting the read.
@@ -56,6 +56,12 @@ class AudioRingBuffer:
 
     def new_cursor(self) -> int:
         """A fresh reader starts at 'now' — it only sees audio written from this point on."""
+        with self._lock:
+            return self._write_pos
+
+    def write_position(self) -> int:
+        """Current absolute write position. Lets a reader check its own lag
+        (write_position() - cursor) without performing a read."""
         with self._lock:
             return self._write_pos
 

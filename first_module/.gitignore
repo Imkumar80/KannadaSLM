@@ -1,4 +1,12 @@
 venv/
 .venv/
 .venv
+hf.
+out.txt
 hf.txt
+err.txt
+results.txt
+verify_output.txt
+prosody/
+models/
+__pycache__/

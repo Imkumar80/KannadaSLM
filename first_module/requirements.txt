@@ -4,3 +4,9 @@ sounddevice
 torch
 transformers
 hf-transfer
+sentencepiece
+# Prosody module (dialect + emotion detection):
+librosa
+scikit-learn
+soundfile
+joblib
