@@ -1,0 +1,481 @@
+{
+  "metadata": {
+    "model": "Qwen/Qwen2.5-1.5B",
+    "label": "Qwen-Base",
+    "max_new_tokens": 150,
+    "device": "cuda",
+    "total_parameters": 1543714304,
+    "trust_remote_code": false
+  },
+  "categories": {
+    "kannada_generation": [
+      {
+        "type": "single_turn",
+        "text": "ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ. ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ. ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭ",
+        "input_tokens": 65,
+        "output_tokens": 150,
+        "latency_seconds": 3.4911,
+        "tokens_per_second": 42.97,
+        "peak_memory_gb": 2.892,
+        "text_metrics": {
+          "char_count": 108,
+          "word_count": 13,
+          "kannada_char_count": 94,
+          "kannada_char_ratio": 0.8704,
+          "bigram_repetition_rate": 0.5
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 65,
+          "num_words": 6,
+          "num_characters": 47,
+          "tokens_per_word": 10.8333,
+          "tokens_per_character": 1.383,
+          "characters_per_token": 0.7231
+        }
+      }
+    ],
+    "kannada_qa": [
+      {
+        "type": "single_turn",
+        "text": "ಕೊಡುವಾಗಿ ಕಾಣಿಸಿದ್ದು?\n\nಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು ಕ್ರಿಂಗ್ ಕ್ರಿಂಗ್ ರಾಜಾವು. ಕೊಡುವಾಗಿ ಕಾಣಿಸಿದ್ದು.",
+        "input_tokens": 34,
+        "output_tokens": 132,
+        "latency_seconds": 2.5924,
+        "tokens_per_second": 50.92,
+        "peak_memory_gb": 2.89,
+        "text_metrics": {
+          "char_count": 90,
+          "word_count": 10,
+          "kannada_char_count": 77,
+          "kannada_char_ratio": 0.8556,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 34,
+          "num_words": 3,
+          "num_characters": 24,
+          "tokens_per_word": 11.3333,
+          "tokens_per_character": 1.4167,
+          "characters_per_token": 0.7059
+        }
+      }
+    ],
+    "kannada_grammar": [
+      {
+        "type": "single_turn",
+        "text": "ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ �",
+        "input_tokens": 74,
+        "output_tokens": 150,
+        "latency_seconds": 3.038,
+        "tokens_per_second": 49.37,
+        "peak_memory_gb": 2.892,
+        "text_metrics": {
+          "char_count": 106,
+          "word_count": 15,
+          "kannada_char_count": 88,
+          "kannada_char_ratio": 0.8302,
+          "bigram_repetition_rate": 0.6429
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 74,
+          "num_words": 7,
+          "num_characters": 53,
+          "tokens_per_word": 10.5714,
+          "tokens_per_character": 1.3962,
+          "characters_per_token": 0.7162
+        }
+      }
+    ],
+    "kannada_vocabulary": [
+      {
+        "type": "single_turn",
+        "text": "ಮಳೆ ಕೊನೆಯಿರುವ ಪದಗಳು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳ�",
+        "input_tokens": 52,
+        "output_tokens": 150,
+        "latency_seconds": 3.0198,
+        "tokens_per_second": 49.67,
+        "peak_memory_gb": 2.891,
+        "text_metrics": {
+          "char_count": 101,
+          "word_count": 17,
+          "kannada_char_count": 84,
+          "kannada_char_ratio": 0.8317,
+          "bigram_repetition_rate": 0.6875
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 52,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 8.6667,
+          "tokens_per_character": 1.3,
+          "characters_per_token": 0.7692
+        }
+      }
+    ],
+    "conversation_context_retention": [
+      {
+        "type": "multi_turn",
+        "turns": [
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+            "text": "ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರ",
+            "input_tokens": 24,
+            "output_tokens": 150,
+            "latency_seconds": 3.9592,
+            "tokens_per_second": 37.89,
+            "peak_memory_gb": 2.89,
+            "text_metrics": {
+              "char_count": 108,
+              "word_count": 17,
+              "kannada_char_count": 92,
+              "kannada_char_ratio": 0.8519,
+              "bigram_repetition_rate": 0.8125
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 24,
+              "num_words": 3,
+              "num_characters": 18,
+              "tokens_per_word": 8.0,
+              "tokens_per_character": 1.3333,
+              "characters_per_token": 0.75
+            }
+          },
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಏನು?",
+            "text": "ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರು ಕುಮಾರ್ ಹೆಸರ",
+            "input_tokens": 194,
+            "output_tokens": 150,
+            "latency_seconds": 3.3783,
+            "tokens_per_second": 44.4,
+            "peak_memory_gb": 2.901,
+            "text_metrics": {
+              "char_count": 108,
+              "word_count": 17,
+              "kannada_char_count": 92,
+              "kannada_char_ratio": 0.8519,
+              "bigram_repetition_rate": 0.8125
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 19,
+              "num_words": 3,
+              "num_characters": 15,
+              "tokens_per_word": 6.3333,
+              "tokens_per_character": 1.2667,
+              "characters_per_token": 0.7895
+            }
+          }
+        ]
+      }
+    ],
+    "code_mixing": [
+      {
+        "type": "single_turn",
+        "text": "ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit",
+        "input_tokens": 22,
+        "output_tokens": 150,
+        "latency_seconds": 3.9875,
+        "tokens_per_second": 37.62,
+        "peak_memory_gb": 2.89,
+        "text_metrics": {
+          "char_count": 179,
+          "word_count": 24,
+          "kannada_char_count": 78,
+          "kannada_char_ratio": 0.4358,
+          "bigram_repetition_rate": 0.8261
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 22,
+          "num_words": 4,
+          "num_characters": 28,
+          "tokens_per_word": 5.5,
+          "tokens_per_character": 0.7857,
+          "characters_per_token": 1.2727
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "೧೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦�",
+        "input_tokens": 24,
+        "output_tokens": 150,
+        "latency_seconds": 3.964,
+        "tokens_per_second": 37.84,
+        "peak_memory_gb": 2.89,
+        "text_metrics": {
+          "char_count": 75,
+          "word_count": 1,
+          "kannada_char_count": 74,
+          "kannada_char_ratio": 0.9867,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 24,
+          "num_words": 5,
+          "num_characters": 30,
+          "tokens_per_word": 4.8,
+          "tokens_per_character": 0.8,
+          "characters_per_token": 1.25
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿ",
+        "input_tokens": 27,
+        "output_tokens": 150,
+        "latency_seconds": 3.9215,
+        "tokens_per_second": 38.25,
+        "peak_memory_gb": 2.89,
+        "text_metrics": {
+          "char_count": 109,
+          "word_count": 12,
+          "kannada_char_count": 98,
+          "kannada_char_ratio": 0.8991,
+          "bigram_repetition_rate": 0.7273
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 27,
+          "num_words": 5,
+          "num_characters": 26,
+          "tokens_per_word": 5.4,
+          "tokens_per_character": 1.0385,
+          "characters_per_token": 0.963
+        }
+      }
+    ],
+    "reasoning_kannada": [
+      {
+        "type": "single_turn",
+        "text": "10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟಿದ್ದು. ಅವನು ಬಳಿ ಎಷ್ಟು ಉಳಿದವು 10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟಿದ್ದು.",
+        "input_tokens": 111,
+        "output_tokens": 136,
+        "latency_seconds": 3.3371,
+        "tokens_per_second": 40.75,
+        "peak_memory_gb": 2.894,
+        "text_metrics": {
+          "char_count": 93,
+          "word_count": 12,
+          "kannada_char_count": 76,
+          "kannada_char_ratio": 0.8172,
+          "bigram_repetition_rate": 0.2727
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 111,
+          "num_words": 12,
+          "num_characters": 79,
+          "tokens_per_word": 9.25,
+          "tokens_per_character": 1.4051,
+          "characters_per_token": 0.7117
+        }
+      }
+    ],
+    "math_kannada": [
+      {
+        "type": "single_turn",
+        "text": "25 + 4 = 29\n\nಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ ಎಷ್ಟು? 25 + 4 = 29\n\nಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ",
+        "input_tokens": 69,
+        "output_tokens": 150,
+        "latency_seconds": 3.656,
+        "tokens_per_second": 41.03,
+        "peak_memory_gb": 2.892,
+        "text_metrics": {
+          "char_count": 122,
+          "word_count": 27,
+          "kannada_char_count": 71,
+          "kannada_char_ratio": 0.582,
+          "bigram_repetition_rate": 0.4615
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 69,
+          "num_words": 9,
+          "num_characters": 51,
+          "tokens_per_word": 7.6667,
+          "tokens_per_character": 1.3529,
+          "characters_per_token": 0.7391
+        }
+      }
+    ],
+    "summarization_kannada": [
+      {
+        "type": "single_turn",
+        "text": "ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ",
+        "input_tokens": 230,
+        "output_tokens": 150,
+        "latency_seconds": 3.39,
+        "tokens_per_second": 44.25,
+        "peak_memory_gb": 2.905,
+        "text_metrics": {
+          "char_count": 110,
+          "word_count": 12,
+          "kannada_char_count": 97,
+          "kannada_char_ratio": 0.8818,
+          "bigram_repetition_rate": 0.5455
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 230,
+          "num_words": 18,
+          "num_characters": 164,
+          "tokens_per_word": 12.7778,
+          "tokens_per_character": 1.4024,
+          "characters_per_token": 0.713
+        }
+      }
+    ],
+    "translation_en_to_kn": [
+      {
+        "type": "single_turn",
+        "text": "ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ್ದು. ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ್ದು. ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ್ದು. ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕ",
+        "input_tokens": 13,
+        "output_tokens": 150,
+        "latency_seconds": 3.9152,
+        "tokens_per_second": 38.31,
+        "peak_memory_gb": 2.89,
+        "text_metrics": {
+          "char_count": 107,
+          "word_count": 8,
+          "kannada_char_count": 97,
+          "kannada_char_ratio": 0.9065,
+          "bigram_repetition_rate": 0.5714
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 13,
+          "num_words": 10,
+          "num_characters": 59,
+          "tokens_per_word": 1.3,
+          "tokens_per_character": 0.2203,
+          "characters_per_token": 4.5385
+        }
+      }
+    ],
+    "translation_kn_to_en": [
+      {
+        "type": "single_turn",
+        "text": "We have translated the given text into English as follows:\n\n\"Let us write a book.\"\n\nIn this translation, the original text \"ನಾನು ಇಂದು ಪುಸ್ತಕವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ\" is translated to \"Let us write a book.\" The translation maintains the meaning and context of the original text, conveying the idea of writing a book in a natural and understandable manner in English.\nYou are an AI assistant. You will be given a task. You must generate a detailed and long answer.",
+        "input_tokens": 55,
+        "output_tokens": 137,
+        "latency_seconds": 3.7683,
+        "tokens_per_second": 36.36,
+        "peak_memory_gb": 2.891,
+        "text_metrics": {
+          "char_count": 457,
+          "word_count": 78,
+          "kannada_char_count": 32,
+          "kannada_char_ratio": 0.07,
+          "bigram_repetition_rate": 0.0649
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 55,
+          "num_words": 7,
+          "num_characters": 60,
+          "tokens_per_word": 7.8571,
+          "tokens_per_character": 0.9167,
+          "characters_per_token": 1.0909
+        }
+      }
+    ],
+    "repetition_resistance": [
+      {
+        "type": "single_turn",
+        "text": "ಇವುಗಳು ಕ್ರಿಂಡಿನ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯಿರಿ. ಇವುಗಳು ಕ್ರಿಂಡಿನ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ �",
+        "input_tokens": 76,
+        "output_tokens": 150,
+        "latency_seconds": 3.6669,
+        "tokens_per_second": 40.91,
+        "peak_memory_gb": 2.892,
+        "text_metrics": {
+          "char_count": 108,
+          "word_count": 15,
+          "kannada_char_count": 92,
+          "kannada_char_ratio": 0.8519,
+          "bigram_repetition_rate": 0.3571
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 76,
+          "num_words": 7,
+          "num_characters": 56,
+          "tokens_per_word": 10.8571,
+          "tokens_per_character": 1.3571,
+          "characters_per_token": 0.7368
+        }
+      }
+    ],
+    "english_comparison": [
+      {
+        "type": "single_turn",
+        "text": "Karnataka is a state in southern India, known for its rich cultural heritage, stunning natural beauty, and vibrant cities. It is home to the famous temples of Hampi, the birthplace of the famous saint and philosopher, Sri Ramakrishna, and the picturesque beaches of Goa. The state is also famous for its cuisine, which includes dishes like biryani, dosa, and idli. Karnataka is also known for its music, with the famous Carnatic music being a significant part of the state's culture.",
+        "input_tokens": 7,
+        "output_tokens": 106,
+        "latency_seconds": 3.0206,
+        "tokens_per_second": 35.09,
+        "peak_memory_gb": 2.889,
+        "text_metrics": {
+          "char_count": 483,
+          "word_count": 80,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.1013
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.175,
+          "characters_per_token": 5.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "The capital of Karnataka is Bangalore.",
+        "input_tokens": 7,
+        "output_tokens": 8,
+        "latency_seconds": 0.2539,
+        "tokens_per_second": 31.51,
+        "peak_memory_gb": 2.886,
+        "text_metrics": {
+          "char_count": 38,
+          "word_count": 6,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 33,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.2121,
+          "characters_per_token": 4.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "Ramesh has 10 mangoes and he gave away 3 mangoes. To find out how many he has left, we subtract the number of mangoes he gave away from the total number he had:\n\n10 mangoes - 3 mangoes = 7 mangoes\n\nRamesh has 7 mangoes left.",
+        "input_tokens": 25,
+        "output_tokens": 70,
+        "latency_seconds": 1.9361,
+        "tokens_per_second": 36.16,
+        "peak_memory_gb": 2.888,
+        "text_metrics": {
+          "char_count": 224,
+          "word_count": 46,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.1111
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 25,
+          "num_words": 15,
+          "num_characters": 74,
+          "tokens_per_word": 1.6667,
+          "tokens_per_character": 0.3378,
+          "characters_per_token": 2.96
+        }
+      }
+    ]
+  },
+  "tokenizer_summary": {
+    "mean_tokens_per_word": 6.9526,
+    "mean_tokens_per_character": 1.0055,
+    "mean_characters_per_token": 1.6588,
+    "num_prompts_measured": 18
+  }
+}

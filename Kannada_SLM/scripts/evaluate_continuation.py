@@ -13,7 +13,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B"
-DEFAULT_ADAPTER = PROJECT_ROOT / "checkpoints" / "M1-cpt-100k"
+DEFAULT_ADAPTER = PROJECT_ROOT / "checkpoints" / "M1-10M"
 DEFAULT_OUTPUT = PROJECT_ROOT / "evaluations" / "continuation_comparison.json"
 PROMPTS = {
     "capital_fragment": {

@@ -1,0 +1,481 @@
+{
+  "metadata": {
+    "model": "FrontiersMind/Lumma-0.6B-Instruct",
+    "label": "lumma-instruct",
+    "max_new_tokens": 150,
+    "device": "cuda",
+    "total_parameters": 649281964,
+    "trust_remote_code": true
+  },
+  "categories": {
+    "kannada_generation": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 12,
+        "output_tokens": 1,
+        "latency_seconds": 0.4419,
+        "tokens_per_second": 2.26,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 6,
+          "num_characters": 47,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.2553,
+          "characters_per_token": 3.9167
+        }
+      }
+    ],
+    "kannada_qa": [
+      {
+        "type": "single_turn",
+        "text": "????????::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::",
+        "input_tokens": 6,
+        "output_tokens": 150,
+        "latency_seconds": 5.4163,
+        "tokens_per_second": 27.69,
+        "peak_memory_gb": 1.229,
+        "text_metrics": {
+          "char_count": 150,
+          "word_count": 1,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 6,
+          "num_words": 3,
+          "num_characters": 24,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.25,
+          "characters_per_token": 4.0
+        }
+      }
+    ],
+    "kannada_grammar": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 13,
+        "output_tokens": 1,
+        "latency_seconds": 0.0311,
+        "tokens_per_second": 32.14,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 13,
+          "num_words": 7,
+          "num_characters": 53,
+          "tokens_per_word": 1.8571,
+          "tokens_per_character": 0.2453,
+          "characters_per_token": 4.0769
+        }
+      }
+    ],
+    "kannada_vocabulary": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 13,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.97,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 13,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 2.1667,
+          "tokens_per_character": 0.325,
+          "characters_per_token": 3.0769
+        }
+      }
+    ],
+    "conversation_context_retention": [
+      {
+        "type": "multi_turn",
+        "turns": [
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+            "text": "......................................................................................................................................................",
+            "input_tokens": 4,
+            "output_tokens": 150,
+            "latency_seconds": 6.0557,
+            "tokens_per_second": 24.77,
+            "peak_memory_gb": 1.229,
+            "text_metrics": {
+              "char_count": 150,
+              "word_count": 1,
+              "kannada_char_count": 0,
+              "kannada_char_ratio": 0.0,
+              "bigram_repetition_rate": 0.0
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 4,
+              "num_words": 3,
+              "num_characters": 18,
+              "tokens_per_word": 1.3333,
+              "tokens_per_character": 0.2222,
+              "characters_per_token": 4.5
+            }
+          },
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಏನು?",
+            "text": "[ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [",
+            "input_tokens": 13,
+            "output_tokens": 150,
+            "latency_seconds": 5.5765,
+            "tokens_per_second": 26.9,
+            "peak_memory_gb": 1.23,
+            "text_metrics": {
+              "char_count": 299,
+              "word_count": 150,
+              "kannada_char_count": 0,
+              "kannada_char_ratio": 0.0,
+              "bigram_repetition_rate": 0.9933
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 4,
+              "num_words": 3,
+              "num_characters": 15,
+              "tokens_per_word": 1.3333,
+              "tokens_per_character": 0.2667,
+              "characters_per_token": 3.75
+            }
+          }
+        ]
+      }
+    ],
+    "code_mixing": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 6,
+        "output_tokens": 150,
+        "latency_seconds": 5.3453,
+        "tokens_per_second": 28.06,
+        "peak_memory_gb": 1.229,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 6,
+          "num_words": 4,
+          "num_characters": 28,
+          "tokens_per_word": 1.5,
+          "tokens_per_character": 0.2143,
+          "characters_per_token": 4.6667
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 9,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.95,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 9,
+          "num_words": 5,
+          "num_characters": 30,
+          "tokens_per_word": 1.8,
+          "tokens_per_character": 0.3,
+          "characters_per_token": 3.3333
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 9,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.93,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 9,
+          "num_words": 5,
+          "num_characters": 26,
+          "tokens_per_word": 1.8,
+          "tokens_per_character": 0.3462,
+          "characters_per_token": 2.8889
+        }
+      }
+    ],
+    "reasoning_kannada": [
+      {
+        "type": "single_turn",
+        "text": "??????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+        "input_tokens": 28,
+        "output_tokens": 150,
+        "latency_seconds": 6.1221,
+        "tokens_per_second": 24.5,
+        "peak_memory_gb": 1.231,
+        "text_metrics": {
+          "char_count": 150,
+          "word_count": 1,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 28,
+          "num_words": 12,
+          "num_characters": 79,
+          "tokens_per_word": 2.3333,
+          "tokens_per_character": 0.3544,
+          "characters_per_token": 2.8214
+        }
+      }
+    ],
+    "math_kannada": [
+      {
+        "type": "single_turn",
+        "text": "::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::",
+        "input_tokens": 16,
+        "output_tokens": 150,
+        "latency_seconds": 5.2761,
+        "tokens_per_second": 28.43,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 150,
+          "word_count": 1,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 16,
+          "num_words": 9,
+          "num_characters": 51,
+          "tokens_per_word": 1.7778,
+          "tokens_per_character": 0.3137,
+          "characters_per_token": 3.1875
+        }
+      }
+    ],
+    "summarization_kannada": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 35,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.97,
+        "peak_memory_gb": 1.222,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 35,
+          "num_words": 18,
+          "num_characters": 164,
+          "tokens_per_word": 1.9444,
+          "tokens_per_character": 0.2134,
+          "characters_per_token": 4.6857
+        }
+      }
+    ],
+    "translation_en_to_kn": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 12,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.98,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 10,
+          "num_characters": 59,
+          "tokens_per_word": 1.2,
+          "tokens_per_character": 0.2034,
+          "characters_per_token": 4.9167
+        }
+      }
+    ],
+    "translation_kn_to_en": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 12,
+        "output_tokens": 1,
+        "latency_seconds": 0.0313,
+        "tokens_per_second": 31.94,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 7,
+          "num_characters": 60,
+          "tokens_per_word": 1.7143,
+          "tokens_per_character": 0.2,
+          "characters_per_token": 5.0
+        }
+      }
+    ],
+    "repetition_resistance": [
+      {
+        "type": "single_turn",
+        "text": ".\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.",
+        "input_tokens": 14,
+        "output_tokens": 150,
+        "latency_seconds": 5.8317,
+        "tokens_per_second": 25.72,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 448,
+          "word_count": 150,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.9933
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 14,
+          "num_words": 7,
+          "num_characters": 56,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.25,
+          "characters_per_token": 4.0
+        }
+      }
+    ],
+    "english_comparison": [
+      {
+        "type": "single_turn",
+        "text": "",
+        "input_tokens": 7,
+        "output_tokens": 1,
+        "latency_seconds": 0.0433,
+        "tokens_per_second": 23.11,
+        "peak_memory_gb": 1.22,
+        "text_metrics": {
+          "char_count": 0,
+          "word_count": 0,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.175,
+          "characters_per_token": 5.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "??????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????",
+        "input_tokens": 7,
+        "output_tokens": 150,
+        "latency_seconds": 5.8859,
+        "tokens_per_second": 25.48,
+        "peak_memory_gb": 1.229,
+        "text_metrics": {
+          "char_count": 150,
+          "word_count": 1,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 33,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.2121,
+          "characters_per_token": 4.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has left. He has",
+        "input_tokens": 25,
+        "output_tokens": 150,
+        "latency_seconds": 5.6633,
+        "tokens_per_second": 26.49,
+        "peak_memory_gb": 1.231,
+        "text_metrics": {
+          "char_count": 487,
+          "word_count": 113,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.9732
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 25,
+          "num_words": 15,
+          "num_characters": 74,
+          "tokens_per_word": 1.6667,
+          "tokens_per_character": 0.3378,
+          "characters_per_token": 2.96
+        }
+      }
+    ]
+  },
+  "tokenizer_summary": {
+    "mean_tokens_per_word": 1.7089,
+    "mean_tokens_per_character": 0.2603,
+    "mean_characters_per_token": 4.0116,
+    "num_prompts_measured": 18
+  }
+}

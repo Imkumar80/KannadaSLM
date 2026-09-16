@@ -1,0 +1,12 @@
+{
+  "model": "checkpoints/lumma/M1-Lumma-10M",
+  "label": "M1-Lumma-10M",
+  "validation_file": "C:\\Users\\ug-ise\\Kannada_SLM\\Kannada_SLM\\data\\cpt\\validation_fixed.jsonl",
+  "max_length": 1024,
+  "device": "cuda",
+  "evaluation_time_seconds": 1.98,
+  "loss": 3.375236,
+  "perplexity": 29.2312,
+  "num_chunks": 32,
+  "total_tokens_evaluated": 19118
+}

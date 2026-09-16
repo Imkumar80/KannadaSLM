@@ -1,0 +1,481 @@
+{
+  "metadata": {
+    "model": "checkpoints/lumma/M1-Lumma-10M",
+    "label": "M1-Lumma-10M",
+    "max_new_tokens": 150,
+    "device": "cuda",
+    "total_parameters": 649281964,
+    "trust_remote_code": true
+  },
+  "categories": {
+    "kannada_generation": [
+      {
+        "type": "single_turn",
+        "text": "ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ.",
+        "input_tokens": 11,
+        "output_tokens": 150,
+        "latency_seconds": 4.8136,
+        "tokens_per_second": 31.16,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 697,
+          "word_count": 76,
+          "kannada_char_count": 598,
+          "kannada_char_ratio": 0.858,
+          "bigram_repetition_rate": 0.9067
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 6,
+          "num_characters": 47,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.2553,
+          "characters_per_token": 3.9167
+        }
+      }
+    ],
+    "kannada_qa": [
+      {
+        "type": "single_turn",
+        "text": "ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನೀವು ಈ ಕೆಳಗಿನವುಗಳನ್ನು ನೋಡಬೇಕು:\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ ರಾಷ್ಟ್ರವಾಯಿತು.\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ ರಾಷ್ಟ್ರವಾಯಿತು.\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ ರಾಷ್ಟ್ರವಾಯಿತು.\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ ರಾಷ್ಟ್ರವಾಯಿತು.\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ ರಾಷ್ಟ್ರವಾಯಿತು.\n- 1947 ರಲ್ಲಿ, ಭಾರತವು ಬ್ರಿಟಿಷ್ ಆಡಳಿತದ ಅಡಿಯಲ್ಲಿ ಸ್ವತಂತ್ರವಾಯಿತು ಮತ್ತು ಭಾರತವು ಸ್ವತಂತ್ರ",
+        "input_tokens": 5,
+        "output_tokens": 150,
+        "latency_seconds": 4.5373,
+        "tokens_per_second": 33.06,
+        "peak_memory_gb": 1.229,
+        "text_metrics": {
+          "char_count": 635,
+          "word_count": 79,
+          "kannada_char_count": 514,
+          "kannada_char_ratio": 0.8094,
+          "bigram_repetition_rate": 0.7436
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 6,
+          "num_words": 3,
+          "num_characters": 24,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.25,
+          "characters_per_token": 4.0
+        }
+      }
+    ],
+    "kannada_grammar": [
+      {
+        "type": "single_turn",
+        "text": "ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ.",
+        "input_tokens": 14,
+        "output_tokens": 150,
+        "latency_seconds": 4.6004,
+        "tokens_per_second": 32.61,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 674,
+          "word_count": 75,
+          "kannada_char_count": 585,
+          "kannada_char_ratio": 0.868,
+          "bigram_repetition_rate": 0.9324
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 13,
+          "num_words": 7,
+          "num_characters": 53,
+          "tokens_per_word": 1.8571,
+          "tokens_per_character": 0.2453,
+          "characters_per_token": 4.0769
+        }
+      }
+    ],
+    "kannada_vocabulary": [
+      {
+        "type": "single_turn",
+        "text": "ಮಳೆ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ.",
+        "input_tokens": 14,
+        "output_tokens": 150,
+        "latency_seconds": 4.6858,
+        "tokens_per_second": 32.01,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 395,
+          "word_count": 57,
+          "kannada_char_count": 320,
+          "kannada_char_ratio": 0.8101,
+          "bigram_repetition_rate": 0.9286
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 13,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 2.1667,
+          "tokens_per_character": 0.325,
+          "characters_per_token": 3.0769
+        }
+      }
+    ],
+    "conversation_context_retention": [
+      {
+        "type": "multi_turn",
+        "turns": [
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+            "text": "ನಾನು ಈ ಹಿಂದೆ 1990ರಲ್ಲಿ 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ' ಎಂಬ ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 2' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 3' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 4' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 5' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 6' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 7' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 8' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ",
+            "input_tokens": 5,
+            "output_tokens": 150,
+            "latency_seconds": 4.7384,
+            "tokens_per_second": 31.66,
+            "peak_memory_gb": 1.229,
+            "text_metrics": {
+              "char_count": 520,
+              "word_count": 78,
+              "kannada_char_count": 407,
+              "kannada_char_ratio": 0.7827,
+              "bigram_repetition_rate": 0.6364
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 4,
+              "num_words": 3,
+              "num_characters": 18,
+              "tokens_per_word": 1.3333,
+              "tokens_per_character": 0.2222,
+              "characters_per_token": 4.5
+            }
+          },
+          {
+            "turn": "ನನ್ನ ಹೆಸರು ಏನು?",
+            "text": "' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 9' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 10' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 11' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 12' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 13' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 14' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 15' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ ಚಿತ್ರದ ನಂತರ ನಾನು 'ಮಿಸ್ಟರ್ ಇಂಡಿಯಾ 16' ಚಿತ್ರದಲ್ಲಿ ನಟಿಸಿದ್ದೆ. ಆ",
+            "input_tokens": 158,
+            "output_tokens": 150,
+            "latency_seconds": 4.7572,
+            "tokens_per_second": 31.53,
+            "peak_memory_gb": 1.24,
+            "text_metrics": {
+              "char_count": 512,
+              "word_count": 76,
+              "kannada_char_count": 396,
+              "kannada_char_ratio": 0.7734,
+              "bigram_repetition_rate": 0.68
+            },
+            "tokenizer_metrics": {
+              "num_tokens": 4,
+              "num_words": 3,
+              "num_characters": 15,
+              "tokens_per_word": 1.3333,
+              "tokens_per_character": 0.2667,
+              "characters_per_token": 3.75
+            }
+          }
+        ]
+      }
+    ],
+    "code_mixing": [
+      {
+        "type": "single_turn",
+        "text": "ಈ ರೀತಿ ಮಾಡುವುದರಿಂದ ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಯಾವುದೇ ರೀತಿಯ ತೊಂದರೆಗಳು ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ",
+        "input_tokens": 7,
+        "output_tokens": 150,
+        "latency_seconds": 4.6485,
+        "tokens_per_second": 32.27,
+        "peak_memory_gb": 1.229,
+        "text_metrics": {
+          "char_count": 850,
+          "word_count": 101,
+          "kannada_char_count": 734,
+          "kannada_char_ratio": 0.8635,
+          "bigram_repetition_rate": 0.91
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 6,
+          "num_words": 4,
+          "num_characters": 28,
+          "tokens_per_word": 1.5,
+          "tokens_per_character": 0.2143,
+          "characters_per_token": 4.6667
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "ಈ ಬಗ್ಗೆ ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಇಲ್ಲಿದೆ.\n- 1/2 ಕಪ್ ಅಕ್ಕಿ, 1/2 ಕಪ್ ಗೋಧಿ ಹಿಟ್ಟು, 1/2 ಕಪ್ ನೀರು, 1/2 ಕಪ್ ಸಕ್ಕರೆ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ಬೆಲ್ಲ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ಸಕ್ಕರೆ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ, 1/2 ಕಪ್ ತುಪ್ಪ",
+        "input_tokens": 10,
+        "output_tokens": 150,
+        "latency_seconds": 4.4622,
+        "tokens_per_second": 33.62,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 309,
+          "word_count": 61,
+          "kannada_char_count": 176,
+          "kannada_char_ratio": 0.5696,
+          "bigram_repetition_rate": 0.65
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 9,
+          "num_words": 5,
+          "num_characters": 30,
+          "tokens_per_word": 1.8,
+          "tokens_per_character": 0.3,
+          "characters_per_token": 3.3333
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "ಈ code ನಲ್ಲಿ 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "input_tokens": 9,
+        "output_tokens": 150,
+        "latency_seconds": 4.4324,
+        "tokens_per_second": 33.84,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 159,
+          "word_count": 4,
+          "kannada_char_count": 6,
+          "kannada_char_ratio": 0.0377,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 9,
+          "num_words": 5,
+          "num_characters": 26,
+          "tokens_per_word": 1.8,
+          "tokens_per_character": 0.3462,
+          "characters_per_token": 2.8889
+        }
+      }
+    ],
+    "reasoning_kannada": [
+      {
+        "type": "single_turn",
+        "text": "10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹ",
+        "input_tokens": 27,
+        "output_tokens": 150,
+        "latency_seconds": 4.4189,
+        "tokens_per_second": 33.95,
+        "peak_memory_gb": 1.231,
+        "text_metrics": {
+          "char_count": 429,
+          "word_count": 62,
+          "kannada_char_count": 330,
+          "kannada_char_ratio": 0.7692,
+          "bigram_repetition_rate": 0.8197
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 28,
+          "num_words": 12,
+          "num_characters": 79,
+          "tokens_per_word": 2.3333,
+          "tokens_per_character": 0.3544,
+          "characters_per_token": 2.8214
+        }
+      }
+    ],
+    "math_kannada": [
+      {
+        "type": "single_turn",
+        "text": "5. 100 ರೂಪಾಯಿ. 6. 100 ರೂಪಾಯಿ. 7. 100 ರೂಪಾಯಿ. 8. 100 ರೂಪಾಯಿ. 9. 100 ರೂಪಾಯಿ. 10. 100 ರೂಪಾಯಿ. 11. 100 ರೂಪಾಯಿ. 12. 100 ರೂಪಾಯಿ. 13. 100 ರೂಪಾಯಿ. 14. 100 ರೂಪಾಯಿ. 15. 100 ರೂಪಾಯಿ. 16. 100 ರೂಪಾಯಿ. 17. 100 ರೂಪಾಯಿ. 18. 100 ರೂಪಾಯಿ. 19. 100 ರೂಪಾಯಿ. 20.",
+        "input_tokens": 17,
+        "output_tokens": 150,
+        "latency_seconds": 4.4042,
+        "tokens_per_second": 34.06,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 238,
+          "word_count": 46,
+          "kannada_char_count": 90,
+          "kannada_char_ratio": 0.3782,
+          "bigram_repetition_rate": 0.3111
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 16,
+          "num_words": 9,
+          "num_characters": 51,
+          "tokens_per_word": 1.7778,
+          "tokens_per_character": 0.3137,
+          "characters_per_token": 3.1875
+        }
+      }
+    ],
+    "summarization_kannada": [
+      {
+        "type": "single_turn",
+        "text": "ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರು ಮತ್ತು ನೆರೆಹೊರೆಯ",
+        "input_tokens": 36,
+        "output_tokens": 150,
+        "latency_seconds": 4.4265,
+        "tokens_per_second": 33.89,
+        "peak_memory_gb": 1.232,
+        "text_metrics": {
+          "char_count": 673,
+          "word_count": 71,
+          "kannada_char_count": 592,
+          "kannada_char_ratio": 0.8796,
+          "bigram_repetition_rate": 0.9
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 35,
+          "num_words": 18,
+          "num_characters": 164,
+          "tokens_per_word": 1.9444,
+          "tokens_per_character": 0.2134,
+          "characters_per_token": 4.6857
+        }
+      }
+    ],
+    "translation_en_to_kn": [
+      {
+        "type": "single_turn",
+        "text": "The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a noun. The word \"farm\" is a noun, and the word \"field\" is a",
+        "input_tokens": 13,
+        "output_tokens": 150,
+        "latency_seconds": 4.468,
+        "tokens_per_second": 33.57,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 465,
+          "word_count": 103,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.8824
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 10,
+          "num_characters": 59,
+          "tokens_per_word": 1.2,
+          "tokens_per_character": 0.2034,
+          "characters_per_token": 4.9167
+        }
+      }
+    ],
+    "translation_kn_to_en": [
+      {
+        "type": "single_turn",
+        "text": "ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ನಾನು ಅದನ್ನು ಓದುತ್ತಿದ್ದೇನೆ.",
+        "input_tokens": 13,
+        "output_tokens": 150,
+        "latency_seconds": 4.4371,
+        "tokens_per_second": 33.81,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 674,
+          "word_count": 75,
+          "kannada_char_count": 575,
+          "kannada_char_ratio": 0.8531,
+          "bigram_repetition_rate": 0.9595
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 12,
+          "num_words": 7,
+          "num_characters": 60,
+          "tokens_per_word": 1.7143,
+          "tokens_per_character": 0.2,
+          "characters_per_token": 5.0
+        }
+      }
+    ],
+    "repetition_resistance": [
+      {
+        "type": "single_turn",
+        "text": "ಒಂದು ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಇನ್ನೊಂದು ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ. ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ್ಯವು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಮತ್ತು ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ವಾಕ",
+        "input_tokens": 13,
+        "output_tokens": 150,
+        "latency_seconds": 4.4428,
+        "tokens_per_second": 33.76,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 627,
+          "word_count": 84,
+          "kannada_char_count": 537,
+          "kannada_char_ratio": 0.8565,
+          "bigram_repetition_rate": 0.8675
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 14,
+          "num_words": 7,
+          "num_characters": 56,
+          "tokens_per_word": 2.0,
+          "tokens_per_character": 0.25,
+          "characters_per_token": 4.0
+        }
+      }
+    ],
+    "english_comparison": [
+      {
+        "type": "single_turn",
+        "text": "(100 words) Karnataka is a state in South India. It is the 22nd largest state in the country. It is also the 1st state in the country to be a part of the NDA. Karnataka is a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South, a state of the South",
+        "input_tokens": 8,
+        "output_tokens": 150,
+        "latency_seconds": 4.4033,
+        "tokens_per_second": 34.07,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 544,
+          "word_count": 121,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.7167
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 40,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.175,
+          "characters_per_token": 5.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "Karnataka is a state in South India. The capital of Karnataka is Bangalore. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in the South of India. Karnataka is a state in",
+        "input_tokens": 8,
+        "output_tokens": 150,
+        "latency_seconds": 4.4128,
+        "tokens_per_second": 33.99,
+        "peak_memory_gb": 1.23,
+        "text_metrics": {
+          "char_count": 671,
+          "word_count": 135,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.8731
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 7,
+          "num_words": 6,
+          "num_characters": 33,
+          "tokens_per_word": 1.1667,
+          "tokens_per_character": 0.2121,
+          "characters_per_token": 4.7143
+        }
+      },
+      {
+        "type": "single_turn",
+        "text": "1. 10 2. 100 3. 1000 4. 10000 5. 100000 6. 1000000 7. 10000000 8. 100000000 9. 1000000000 10. 10000000000 11. 100000000000 12. 1000000000000 13. 1000",
+        "input_tokens": 26,
+        "output_tokens": 150,
+        "latency_seconds": 4.4287,
+        "tokens_per_second": 33.87,
+        "peak_memory_gb": 1.231,
+        "text_metrics": {
+          "char_count": 149,
+          "word_count": 26,
+          "kannada_char_count": 0,
+          "kannada_char_ratio": 0.0,
+          "bigram_repetition_rate": 0.0
+        },
+        "tokenizer_metrics": {
+          "num_tokens": 25,
+          "num_words": 15,
+          "num_characters": 74,
+          "tokens_per_word": 1.6667,
+          "tokens_per_character": 0.3378,
+          "characters_per_token": 2.96
+        }
+      }
+    ]
+  },
+  "tokenizer_summary": {
+    "mean_tokens_per_word": 1.7089,
+    "mean_tokens_per_character": 0.2603,
+    "mean_characters_per_token": 4.0116,
+    "num_prompts_measured": 18
+  }
+}

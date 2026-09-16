@@ -66,6 +66,12 @@ def main():
         "--validation-output", default=str(VAL_OUT),
         help="Output JSONL path for the selected validation documents."
     )
+    parser.add_argument(
+        "--include-train-file",
+        help=("Optional JSONL corpus to preserve at the beginning of the new "
+              "training set. Its documents are included exactly once before "
+              "new documents are sampled."),
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -83,9 +89,40 @@ def main():
 
     print(f"\nAvailable: {len(train_docs):,} train docs, {len(val_docs):,} val docs")
 
-    selected_train, train_tokens = select_by_token_budget(
-        train_docs, tokenizer, args.target_tokens, "Train"
-    )
+    selected_train = []
+    selected_ids = set()
+    train_tokens = 0
+    if args.include_train_file:
+        include_path = Path(args.include_train_file)
+        if not include_path.exists():
+            raise FileNotFoundError(f"Included training file does not exist: {include_path}")
+        print(f"Reading preserved training subset {include_path} ...")
+        with open(include_path, "r", encoding="utf-8") as f:
+            for line in f:
+                doc = json.loads(line)
+                doc_id = doc["doc_id"]
+                if doc_id not in selected_ids:
+                    selected_train.append(doc)
+                    selected_ids.add(doc_id)
+                    train_tokens += len(tokenizer.encode(doc["text"], add_special_tokens=False))
+        if train_tokens > args.target_tokens:
+            raise ValueError(
+                f"Included subset has {train_tokens:,} tokens, exceeding the "
+                f"{args.target_tokens:,}-token target."
+            )
+        print(f"Preserved: {len(selected_train):,} docs, {train_tokens:,} tokens")
+
+    random.shuffle(train_docs)
+    for doc in train_docs:
+        if doc["doc_id"] in selected_ids:
+            continue
+        selected_train.append(doc)
+        selected_ids.add(doc["doc_id"])
+        train_tokens += len(tokenizer.encode(doc["text"], add_special_tokens=False))
+        if train_tokens >= args.target_tokens:
+            break
+    print(f"Train: selected {len(selected_train):,} docs, {train_tokens:,} tokens "
+          f"(target was {args.target_tokens:,})")
     selected_val, val_tokens = select_by_token_budget(
         val_docs, tokenizer, args.target_val_tokens, "Validation"
     )

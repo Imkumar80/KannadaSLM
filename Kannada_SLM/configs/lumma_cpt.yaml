@@ -1,0 +1,33 @@
+# Lumma CPT Configuration — Experiment B
+# FrontiersMind/Lumma-0.6B-Base → Kannada Continual Pretraining
+
+model:
+  name: "FrontiersMind/Lumma-0.6B-Base"
+  trust_remote_code: true
+  torch_dtype: "bfloat16"
+
+data:
+  train_file: "data/cpt/train_10m.jsonl"
+  validation_file: "data/cpt/validation_fixed.jsonl"
+  text_column: "text"
+
+tokenizer:
+  max_length: 1024
+  add_special_tokens: false
+
+training:
+  output_dir: "checkpoints/lumma/M1-Lumma-10M"
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-5
+  lr_scheduler_type: "cosine"
+  warmup_steps: 60
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 4
+  weight_decay: 0.01
+  bf16: true
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200
+  save_total_limit: 2
+  report_to: "none"
