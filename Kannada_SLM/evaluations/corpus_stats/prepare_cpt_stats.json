@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "source_counts": {
+    "sangraha": 384027
+  },
+  "train_documents": 376347,
+  "validation_documents": 7680,
+  "train_characters": 752439300,
+  "validation_characters": 15186657,
+  "train_tokens": 1025066914,
+  "validation_tokens": 20685049,
+  "train_characters_per_token": 0.7340392024398126,
+  "train_tokens_per_character": 1.3623250593104321,
+  "exact_token_count": true,
+  "document_type_counts_train": {
+    "web": 341687,
+    "pdf": 33539,
+    "speech": 1121
+  },
+  "seed": 42
+}

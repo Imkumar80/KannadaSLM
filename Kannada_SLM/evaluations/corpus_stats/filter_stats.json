@@ -1,0 +1,20 @@
+{
+  "source": "sangraha",
+  "input_documents": 388245,
+  "output_documents": 384027,
+  "input_characters": 784148736,
+  "output_characters": 767625957,
+  "input_kannada_characters": 644615179,
+  "output_kannada_characters": 640274600,
+  "input_kannada_ratio": 0.8220572825102405,
+  "output_kannada_ratio": 0.834097120037852,
+  "drop_reasons": {
+    "too_short": 949,
+    "too_long": 18,
+    "low_kannada_ratio": 3215,
+    "repetitive": 36
+  },
+  "source_counts": {
+    "sangraha": 384027
+  }
+}

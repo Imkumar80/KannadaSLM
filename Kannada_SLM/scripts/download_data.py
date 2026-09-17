@@ -2,7 +2,7 @@
 Stage 4.1 - Download raw Kannada data.
 
 Streams ai4bharat/sangraha (verified/kan split, CC-BY-4.0) and writes it to
-a local JSONL file, one document per line: {"doc_id", "type", "text"}.
+a local JSONL file, one document per line: {"doc_id", "source", "type", "text"}.
 
 We stop once we've collected --max-chars characters. This is intentionally
 generous relative to the 50M+ token target -- a lot of this raw data will
@@ -63,6 +63,7 @@ def main():
                 continue
             doc = {
                 "doc_id": example.get("doc_id", ""),
+                "source": "sangraha",
                 "type": example.get("type", "unknown"),
                 "text": text,
             }

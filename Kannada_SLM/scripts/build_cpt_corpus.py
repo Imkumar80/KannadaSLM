@@ -58,6 +58,20 @@ def main():
         "--target-val-tokens", type=int, default=1_000_000,
         help="Validation is for tracking CPT loss, not a big benchmark -- keep it small."
     )
+    parser.add_argument(
+        "--train-output", default=str(TRAIN_OUT),
+        help="Output JSONL path for the selected training documents."
+    )
+    parser.add_argument(
+        "--validation-output", default=str(VAL_OUT),
+        help="Output JSONL path for the selected validation documents."
+    )
+    parser.add_argument(
+        "--include-train-file",
+        help=("Optional JSONL corpus to preserve at the beginning of the new "
+              "training set. Its documents are included exactly once before "
+              "new documents are sampled."),
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -75,23 +89,58 @@ def main():
 
     print(f"\nAvailable: {len(train_docs):,} train docs, {len(val_docs):,} val docs")
 
-    selected_train, train_tokens = select_by_token_budget(
-        train_docs, tokenizer, args.target_tokens, "Train"
-    )
+    selected_train = []
+    selected_ids = set()
+    train_tokens = 0
+    if args.include_train_file:
+        include_path = Path(args.include_train_file)
+        if not include_path.exists():
+            raise FileNotFoundError(f"Included training file does not exist: {include_path}")
+        print(f"Reading preserved training subset {include_path} ...")
+        with open(include_path, "r", encoding="utf-8") as f:
+            for line in f:
+                doc = json.loads(line)
+                doc_id = doc["doc_id"]
+                if doc_id not in selected_ids:
+                    selected_train.append(doc)
+                    selected_ids.add(doc_id)
+                    train_tokens += len(tokenizer.encode(doc["text"], add_special_tokens=False))
+        if train_tokens > args.target_tokens:
+            raise ValueError(
+                f"Included subset has {train_tokens:,} tokens, exceeding the "
+                f"{args.target_tokens:,}-token target."
+            )
+        print(f"Preserved: {len(selected_train):,} docs, {train_tokens:,} tokens")
+
+    random.shuffle(train_docs)
+    for doc in train_docs:
+        if doc["doc_id"] in selected_ids:
+            continue
+        selected_train.append(doc)
+        selected_ids.add(doc["doc_id"])
+        train_tokens += len(tokenizer.encode(doc["text"], add_special_tokens=False))
+        if train_tokens >= args.target_tokens:
+            break
+    print(f"Train: selected {len(selected_train):,} docs, {train_tokens:,} tokens "
+          f"(target was {args.target_tokens:,})")
     selected_val, val_tokens = select_by_token_budget(
         val_docs, tokenizer, args.target_val_tokens, "Validation"
     )
 
-    with open(TRAIN_OUT, "w", encoding="utf-8") as f:
+    train_out = Path(args.train_output)
+    validation_out = Path(args.validation_output)
+    train_out.parent.mkdir(parents=True, exist_ok=True)
+    validation_out.parent.mkdir(parents=True, exist_ok=True)
+    with open(train_out, "w", encoding="utf-8") as f:
         for doc in selected_train:
             f.write(json.dumps(doc, ensure_ascii=False) + "\n")
-    with open(VAL_OUT, "w", encoding="utf-8") as f:
+    with open(validation_out, "w", encoding="utf-8") as f:
         for doc in selected_val:
             f.write(json.dumps(doc, ensure_ascii=False) + "\n")
 
     print(f"\nFinal CPT corpus:")
-    print(f"  Train: {TRAIN_OUT} ({train_tokens:,} tokens)")
-    print(f"  Validation: {VAL_OUT} ({val_tokens:,} tokens)")
+    print(f"  Train: {train_out} ({train_tokens:,} tokens)")
+    print(f"  Validation: {validation_out} ({val_tokens:,} tokens)")
     print(f"\nThis is the exact, controlled dataset to use for both the "
           f"M1 (original tokenizer) and M1-T (extended tokenizer) CPT runs "
           f"-- same documents, same token budget, only the tokenizer differs.")

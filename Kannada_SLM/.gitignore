@@ -1,0 +1,23 @@
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model checkpoints and weights (use HuggingFace Hub for releases)
+checkpoints/
+
+# HuggingFace cache
+.hf_cache/
+
+# Data files (too large for git)
+data/raw/
+data/cleaned/
+data/deduped/
+data/cpt/
+data/sft/
+
+# Training logs
+*.log
+
+# Temporary / scratch
+scratch_test/

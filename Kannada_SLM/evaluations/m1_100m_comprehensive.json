@@ -1,0 +1,489 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "adapter": null,
+  "checkpoint": "Kannada_SLM/checkpoints/M1-100M",
+  "device": "cuda",
+  "runs": {
+    "base": {
+      "validation": {
+        "loss": 1.290197591382275,
+        "perplexity": 3.633504433990811,
+        "batches": 1206
+      },
+      "generations": {
+        "kannada_generation": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ಬಗ್ಗೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.",
+            "response": "ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ. ಇದು ಕರ್ನಾಟಕದ ಪ್ರಾರಂಭದ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರ�"
+          }
+        ],
+        "kannada_qa": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+            "response": "ಕೊಡುವಾಗಿ ಕಾಣಿಸಿದ್ದು?\n\nಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು ಕ್ರಿಂಗ್ ಕ್ರಿಂಗ್ ರಾಜಾವು. ಕೊಡುವಾಗಿ ಕಾಣ�"
+          }
+        ],
+        "kannada_grammar": [
+          {
+            "prompt": "ಈ ವಾಕ್ಯವನ್ನು ಸರಿಪಡಿಸಿ: ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ.",
+            "response": "ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗ"
+          }
+        ],
+        "kannada_vocabulary": [
+          {
+            "prompt": "'ಮಳೆ' ಪದದ ಅರ್ಥವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+            "response": "ಮಳೆ ಕೊನೆಯಿರುವ ಪದಗಳು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮಳೆಯು ಮ"
+          }
+        ],
+        "conversation_context_retention": [
+          {
+            "turns": [
+              {
+                "prompt": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+                "response": "ಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದ�"
+              },
+              {
+                "prompt": "ನನ್ನ ಹೆಸರು ಏನು?",
+                "response": "ಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದು ಹೆಸರು ಕುಮಾರ್.\nಒಂದು ಮುಂದ�"
+              }
+            ]
+          }
+        ],
+        "code_mixing": [
+          {
+            "prompt": "ನಾಳೆ project submit ಮಾಡಬೇಕು.",
+            "response": "ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾಳೆ project submit ಮಾಡಬೇಕಾಗಿ ನಾ�"
+          },
+          {
+            "prompt": "ಈ model ಅನ್ನು fine-tune ಮಾಡೋಣ.",
+            "response": "೧೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦೦�"
+          },
+          {
+            "prompt": "ನನಗೆ ಈ code ಅರ್ಥ ಆಗ್ತಿಲ್ಲ.",
+            "response": "ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲಾಗಿದ್ದು ಇದನ್ನು ಮಾಡಲ�"
+          }
+        ],
+        "reasoning_kannada": [
+          {
+            "prompt": "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+            "response": "10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟಿದ್ದು. ಅವನು ಬಳಿ ಎಷ್ಟು ಉಳಿದವು 10 ಮಾವಿನಗಳು ಹಣ್ಣುಗಳನ್ನು ಕ"
+          }
+        ],
+        "math_kannada": [
+          {
+            "prompt": "ಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ ಎಷ್ಟು?",
+            "response": "25 + 4 = 29\n\nಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ ಎಷ್ಟು? 25 + 4 = 29\n\nಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರ"
+          }
+        ],
+        "summarization_kannada": [
+          {
+            "prompt": "ಈ ಪಠ್ಯವನ್ನು ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತಗೊಳಿಸಿ: ರವಿ ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ಅವನು ಗಣಿತವನ್ನು ಇಷ್ಟಪಡುತ್ತಾನೆ. ಸಂಜೆಯಲ್ಲಿ ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ.",
+            "response": "ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ"
+          }
+        ],
+        "translation_en_to_kn": [
+          {
+            "prompt": "Translate into Kannada: The farmer is working in the field.",
+            "response": "ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ್ದು. ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ್ದು. ಕಾರ್ಯಾಕ್ರಮದಲ್ಲಿ ಕಾರ್ಯಾಸಿದ"
+          }
+        ],
+        "translation_kn_to_en": [
+          {
+            "prompt": "Translate into English: ನಾನು ಇಂದು ಪುಸ್ತಕವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ.",
+            "response": "We have translated the given text into English as follows:\n\n\"Let us write a book.\"\n\nIn this translation, the original text \"ನಾನು ಇಂದು ಪುಸ್ತಕವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ\" is translated to \"Let us write a book.\" The translation maintains the meaning and context of the original text, conveying the idea of writing a book in a natural and understandable manner in English.\nYou are an AI assistant."
+          }
+        ],
+        "repetition_resistance": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯಿರಿ.",
+            "response": "ಇವುಗಳು ಕ್ರಿಂಡಿನ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯಿರಿ. ಇವುಗಳು ಕ್ರಿಂಡಿನ ಪ್ರಕೃ"
+          }
+        ],
+        "english_comparison": [
+          {
+            "prompt": "Write a short paragraph about Karnataka.",
+            "response": "Karnataka is a state in southern India, known for its rich cultural heritage, stunning natural beauty, and vibrant cities. It is home to the famous temples of Hampi, the birthplace of the famous saint and philosopher, Sri Ramakrishna, and the picturesque beaches of Goa. The state is also famous for its cuisine, which includes dishes like biryani, dosa, and idli. Karnataka is also known for its music, with the famous Carnatic music being a significant part of the state's culture."
+          },
+          {
+            "prompt": "What is the capital of Karnataka?",
+            "response": "The capital of Karnataka is Bangalore."
+          },
+          {
+            "prompt": "Ramesh has 10 mangoes. He gave away 3 mangoes. How many does he have left?",
+            "response": "Ramesh has 10 mangoes and he gave away 3 mangoes. To find out how many he has left, we subtract the number of mangoes he gave away from the total number he had:\n\n10 mangoes - 3 mangoes = 7 mangoes\n\nRamesh has 7 mangoes left."
+          }
+        ]
+      },
+      "proxy_metrics": {
+        "kannada_generation": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.974025974025974,
+          "unique_word_ratio": 0.6
+        },
+        "kannada_qa": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.958904109589041,
+          "unique_word_ratio": 0.8,
+          "expected_answer_rate": 0.0
+        },
+        "kannada_grammar": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9726027397260274,
+          "unique_word_ratio": 0.4166666666666667
+        },
+        "kannada_vocabulary": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 1.0,
+          "unique_word_ratio": 0.35714285714285715
+        },
+        "conversation_context_retention": {
+          "responses": 2,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9444444444444444,
+          "unique_word_ratio": 0.17857142857142858,
+          "name_retention_rate": 1.0
+        },
+        "code_mixing": {
+          "responses": 3,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.7843137254901961,
+          "unique_word_ratio": 0.3103448275862069
+        },
+        "reasoning_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9305555555555556,
+          "unique_word_ratio": 0.75,
+          "answer_7_rate": 0.0
+        },
+        "math_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.72,
+          "unique_word_ratio": 0.5
+        },
+        "summarization_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9746835443037974,
+          "unique_word_ratio": 0.45454545454545453
+        },
+        "translation_en_to_kn": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.975,
+          "unique_word_ratio": 0.5
+        },
+        "translation_kn_to_en": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.1,
+          "unique_word_ratio": 0.734375
+        },
+        "repetition_resistance": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9866666666666667,
+          "unique_word_ratio": 0.8181818181818182
+        },
+        "english_comparison": {
+          "responses": 3,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.0,
+          "unique_word_ratio": 0.6136363636363636
+        }
+      }
+    },
+    "M1-100M": {
+      "validation": {
+        "loss": 0.8636844845158148,
+        "perplexity": 2.371883782865303,
+        "batches": 1206
+      },
+      "generations": {
+        "kannada_generation": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ಬಗ್ಗೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.",
+            "response": "ಅದು ನಿಮ್ಮ ಮನೆಯ ಮೇಲೆ ನಿಮ್ಮ ಮನೆಯ ಮೇಲೆ ನಿಮ್ಮ ಮನೆಯ ಮೇಲೆ ನಿಮ್ಮ ಮನೆಯ ಮೇಲೆ ನಿಮ್ಮ ಮನೆಯ ಮೇಲೆ ನಿಮ್ಮ ಮ"
+          }
+        ],
+        "kannada_qa": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+            "response": "ಎಂಬ ವಿಚಾರ ಸಂಸದ ಸಿದ್ದರಾಮಯ್ಯ ಅವರು ತಿಳಿಸಿದ್ದಾರೆ.\n ಕೊರೊನಾ ಸೋಂಕಿನಿಂದ ಸಾರ್ವಜನಿಕ ಸಂಪರ್ಕ ಸುರಕ್�"
+          }
+        ],
+        "kannada_grammar": [
+          {
+            "prompt": "ಈ ವಾಕ್ಯವನ್ನು ಸರಿಪಡಿಸಿ: ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ.",
+            "response": "ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗ"
+          }
+        ],
+        "kannada_vocabulary": [
+          {
+            "prompt": "'ಮಳೆ' ಪದದ ಅರ್ಥವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+            "response": "ಅದು ನಿಮ್ಮ ಮಾತುಗಳನ್ನು ಹೇಳುವುದು ಮತ್ತು ನಿಮ್ಮ ಮಾತುಗಳನ್ನು ಹೇಳುವುದು ಮತ್ತು ನಿಮ್ಮ ಮಾತುಗಳನ್ನ�"
+          }
+        ],
+        "conversation_context_retention": [
+          {
+            "turns": [
+              {
+                "prompt": "ನನ್ನ ಹೆಸರು ಕುಮಾರ್.",
+                "response": "ಇದು ಕುಮಾರ್ ಅವರ ಮುಂದಿನ ಸಾರ್ವಜನಿಕ ಸಂಪರ್ಕ ಮತ್ತು ಸಂಸ್ಥೆಯ ಸಂಬಂಧವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ. ಇದು ಕುಮ�"
+              },
+              {
+                "prompt": "ನನ್ನ ಹೆಸರು ಏನು?",
+                "response": "ನಾನು ಕುಮಾರ್ ಅವರು ಮತ್ತು ನಾನು ಕುಮಾರ್ ಅವರು ಇದು ಕುಮಾರ್ ಅವರ ಮುಂದಿನ ಸಾರ್ವಜನಿಕ ಸಂಪರ್ಕ ಮತ್ತು ಸಂಸ್"
+              }
+            ]
+          }
+        ],
+        "code_mixing": [
+          {
+            "prompt": "ನಾಳೆ project submit ಮಾಡಬೇಕು.",
+            "response": "ಇದರಿಂದ ನಾವು ನಿಮ್ಮ ಪ್ರೀತಿಯನ್ನು ನಿರ್ಮಿಸಬಹುದು. ನಿಮ್ಮ ಪ್ರೀತಿಯನ್ನು ನಿರ್ಮಿಸುವ ಮೂಲಕ ನಿಮ್ಮ ಪ್ರ�"
+          },
+          {
+            "prompt": "ಈ model ಅನ್ನು fine-tune ಮಾಡೋಣ.",
+            "response": "ಇದು ಇನ್ನೂ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ಸ್ವಲ್"
+          },
+          {
+            "prompt": "ನನಗೆ ಈ code ಅರ್ಥ ಆಗ್ತಿಲ್ಲ.",
+            "response": "ಇದು ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂತ ಸ್ವಂ"
+          }
+        ],
+        "reasoning_kannada": [
+          {
+            "prompt": "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+            "response": "ಅವನು ಮಾವಿನಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನು ಮಾವಿನಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನು ಮಾವಿನಹಣ್ಣುಗಳನ್ನು"
+          }
+        ],
+        "math_kannada": [
+          {
+            "prompt": "ಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ ಎಷ್ಟು?",
+            "response": "ಅದು ಅಷ್ಟೇ ಅಲ್ಲ. ಅದು ಅಷ್ಟೇ ಅಲ್ಲ. ಅದು ಅಷ್ಟೇ ಅಲ್ಲ. ಅದು ಅಷ್ಟೇ ಅಲ್ಲ. ಅದು ಅಷ್ಟೇ ಅಲ್ಲ. ಅದು ಅಷ್ಟೇ �"
+          }
+        ],
+        "summarization_kannada": [
+          {
+            "prompt": "ಈ ಪಠ್ಯವನ್ನು ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತಗೊಳಿಸಿ: ರವಿ ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ಅವನು ಗಣಿತವನ್ನು ಇಷ್ಟಪಡುತ್ತಾನೆ. ಸಂಜೆಯಲ್ಲಿ ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ.",
+            "response": "ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ. ಅವನು ತನ್ನ ಸ"
+          }
+        ],
+        "translation_en_to_kn": [
+          {
+            "prompt": "Translate into Kannada: The farmer is working in the field.",
+            "response": "ಕ್ರೀಡಾ ಕಾರ್ಯಕ್ರಮದಲ್ಲಿ ಕ್ರೀಡಾ ಕಾರ್ಯಕರ್ತರು ಕ್ರೀಡಾ ಕಾರ್ಯಕ್ರಮದಲ್ಲಿ ಕ್ರೀಡಾ ಕಾರ್ಯಕರ್ತರು ಕ್ರೀಡ"
+          }
+        ],
+        "translation_kn_to_en": [
+          {
+            "prompt": "Translate into English: ನಾನು ಇಂದು ಪುಸ್ತಕವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ.",
+            "response": "ನಾನು ಇದನ್ನು ಓದುವುದು ನನ್ನ ಮನಸ್ಸಿನ ಮೇಲೆ ಸಂತೋಷವನ್ನು ನೀಡುತ್ತದೆ. ನಾನು ಇದನ್ನು ಓದುವುದು ನನ್ನ ಮನಸ್"
+          }
+        ],
+        "repetition_resistance": [
+          {
+            "prompt": "ಕರ್ನಾಟಕದ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯಿರಿ.",
+            "response": "ಒಂದು ವಿಭಿನ್ನ ವಾಕ್ಯದಲ್ಲಿ ಪ್ರಕೃತಿಯ ಬಗ್ಗೆ ಬರೆದಿರುವ ವಾಕ್ಯವು ನಿಮ್ಮ ಪ್ರಾಣಿಗಳು ಮತ್ತು ನಿಮ್ಮ ಪ�"
+          }
+        ],
+        "english_comparison": [
+          {
+            "prompt": "Write a short paragraph about Karnataka.",
+            "response": "Karnataka is a state in India, located in the southern part of the country. It is known for its rich cultural heritage, beautiful landscapes, and diverse population. The state is home to several famous tourist destinations, including Mysuru, Mysuru Palace, and the Chamundi Hills. Karnataka is also famous for its cuisine, which includes dishes like Pavakadu, Kuzhambu, and Kuttu Roti. The state is also known for its music, with the famous film music of the 1950s and 1960s. Karnataka is"
+          },
+          {
+            "prompt": "What is the capital of Karnataka?",
+            "response": "ಕರ್ನಾಟಕದ ಕೆಲಸದ ಮೇಲೆ ನಿರ್ಧಾರ ಕೈಗೊಳ್ಳುವ ಕೆಲಸದ ಮೇಲೆ ನಿರ್ಧಾರ ಕೈಗೊಳ್ಳುವ ಕೆಲಸದ ಮೇಲೆ ನಿರ್ಧಾ"
+          },
+          {
+            "prompt": "Ramesh has 10 mangoes. He gave away 3 mangoes. How many does he have left?",
+            "response": "Ramesh has 7 mangoes left. (10 - 3 = 7)"
+          }
+        ]
+      },
+      "proxy_metrics": {
+        "kannada_generation": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 1.0,
+          "unique_word_ratio": 0.2777777777777778
+        },
+        "kannada_qa": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9736842105263158,
+          "unique_word_ratio": 1.0,
+          "expected_answer_rate": 0.0
+        },
+        "kannada_grammar": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9726027397260274,
+          "unique_word_ratio": 0.4166666666666667
+        },
+        "kannada_vocabulary": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9864864864864865,
+          "unique_word_ratio": 0.5454545454545454
+        },
+        "conversation_context_retention": {
+          "responses": 2,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9867549668874173,
+          "unique_word_ratio": 0.5185185185185185,
+          "name_retention_rate": 1.0
+        },
+        "code_mixing": {
+          "responses": 3,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.991304347826087,
+          "unique_word_ratio": 0.375
+        },
+        "reasoning_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9736842105263158,
+          "unique_word_ratio": 0.375,
+          "answer_7_rate": 0.0
+        },
+        "math_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.918918918918919,
+          "unique_word_ratio": 0.2222222222222222
+        },
+        "summarization_kannada": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9746835443037974,
+          "unique_word_ratio": 0.45454545454545453
+        },
+        "translation_en_to_kn": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 1.0,
+          "unique_word_ratio": 0.4444444444444444
+        },
+        "translation_kn_to_en": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.987012987012987,
+          "unique_word_ratio": 0.6923076923076923
+        },
+        "repetition_resistance": {
+          "responses": 1,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.9866666666666667,
+          "unique_word_ratio": 0.9166666666666666
+        },
+        "english_comparison": {
+          "responses": 3,
+          "nonempty_rate": 1.0,
+          "kannada_char_ratio": 0.142578125,
+          "unique_word_ratio": 0.6764705882352942
+        }
+      }
+    }
+  },
+  "manual_scoring_template": {
+    "kannada_generation": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "kannada_qa": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "kannada_grammar": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "kannada_vocabulary": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "conversation_context_retention": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "code_mixing": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "reasoning_kannada": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "math_kannada": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "summarization_kannada": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "translation_en_to_kn": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "translation_kn_to_en": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "repetition_resistance": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    },
+    "english_comparison": {
+      "fluency": null,
+      "grammar": null,
+      "vocabulary": null,
+      "instruction_following": null,
+      "notes": "Score 1-5 after reading both model outputs."
+    }
+  }
+}

@@ -33,6 +33,12 @@ TEST_BATTERY = {
     "kannada_qa": [
         "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
     ],
+    "kannada_grammar": [
+        "ಈ ವಾಕ್ಯವನ್ನು ಸರಿಪಡಿಸಿ: ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ.",
+    ],
+    "kannada_vocabulary": [
+        "'ಮಳೆ' ಪದದ ಅರ್ಥವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+    ],
     "conversation_context_retention": [
         ["ನನ್ನ ಹೆಸರು ಕುಮಾರ್.", "ನನ್ನ ಹೆಸರು ಏನು?"],
     ],
@@ -44,6 +50,22 @@ TEST_BATTERY = {
     "reasoning_kannada": [
         "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. "
         "ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+    ],
+    "math_kannada": [
+        "ಒಂದು ಪುಸ್ತಕದ ಬೆಲೆ 25 ರೂಪಾಯಿ. 4 ಪುಸ್ತಕಗಳ ಬೆಲೆ ಎಷ್ಟು?",
+    ],
+    "summarization_kannada": [
+        "ಈ ಪಠ್ಯವನ್ನು ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತಗೊಳಿಸಿ: ರವಿ ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ. ಅವನು ಗಣಿತವನ್ನು ಇಷ್ಟಪಡುತ್ತಾನೆ. "
+        "ಸಂಜೆಯಲ್ಲಿ ಅವನು ತನ್ನ ಸ್ನೇಹಿತರೊಂದಿಗೆ ಆಟವಾಡುತ್ತಾನೆ.",
+    ],
+    "translation_en_to_kn": [
+        "Translate into Kannada: The farmer is working in the field.",
+    ],
+    "translation_kn_to_en": [
+        "Translate into English: ನಾನು ಇಂದು ಪುಸ್ತಕವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ.",
+    ],
+    "repetition_resistance": [
+        "ಕರ್ನಾಟಕದ ಪ್ರಕೃತಿ ಬಗ್ಗೆ ಎರಡು ವಿಭಿನ್ನ ವಾಕ್ಯಗಳನ್ನು ಬರೆಯಿರಿ.",
     ],
     "english_comparison": [
         "Write a short paragraph about Karnataka.",
