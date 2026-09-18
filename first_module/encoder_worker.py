@@ -17,18 +17,9 @@ Design intent (per project decisions):
   - Produces embeddings, not text. There is no ASR string step here or
     anywhere else in the pipeline — see project notes.
 
-SraVaani-1.0 / SraVaani-0.5-live weights are hosted on Hugging Face
-(ARTPARK/IISc) and are not reachable from this sandboxed environment,
-so the real encoder cannot be loaded or run here. What follows is a
-real, runnable interface plus a MockSraVaaniEncoder that returns
-correctly-shaped dummy embeddings, so the surrounding pipeline
-(threading, gating, buffering, latency behavior) can be built and
-tested end-to-end now. Swap in the real backend by implementing
-SraVaaniEncoder.load()/encode_window() against whatever loading API
-the actual checkpoint you download documents (NeMo .nemo checkpoint
-or a Hugging Face transformers checkpoint, depending on which release
-you pull) — do not assume the exact class names below are final until
-you've checked the model card yourself.
+SraVaani-1.0 is now loaded for real (see SraVaani1Encoder below) from
+a local model directory. MockSraVaaniEncoder is kept for pipeline
+tests that don't need real inference (overflow stress tests, etc.).
 """
 
 import abc
@@ -67,8 +58,9 @@ class SraVaaniEncoder(abc.ABC):
 
 class SraVaani1Encoder(SraVaaniEncoder):
     """
-    Real SraVaani-1.0 encoder backend. Loads the model from Hugging Face
-    (ARTPARK-IISc/SraVaani-1.0) and encodes audio windows into embeddings.
+    Real SraVaani-1.0 encoder backend. Loads the model from a local
+    model directory (ARTPARK-IISc/SraVaani-1.0) and encodes audio
+    windows into embeddings.
     """
 
     def __init__(self):
@@ -215,6 +207,18 @@ class EncoderWorker:
         self.last_latency_ms = 0.0
         self.windows_skipped = 0        # proactive catch-up skips (this class's own policy)
         self.samples_hard_dropped = 0   # reactive drops (buffer already overwrote them)
+        self._last_overflow_log_time = 0.0
+        self._overflow_log_interval_s = 1.0  # log at most once/sec, still counted every time
+
+    def _throttled_warning(self, msg, *args):
+        """Rate-limits console output so a burst of overflow events (e.g. a
+        sustained CPU-bound encoder during continuous speech) can't flood
+        the terminal and stall other threads sharing the GIL/console —
+        every event is still counted in stats, only the printing is capped."""
+        now = time.perf_counter()
+        if now - self._last_overflow_log_time >= self._overflow_log_interval_s:
+            logger.warning(msg, *args)
+            self._last_overflow_log_time = now
 
     def set_gate(self, is_open: bool):
         """Wire this to VadWorker(on_gate_change=...). Never call from Tier-0's own wait path."""
@@ -252,7 +256,7 @@ class EncoderWorker:
                 skipped = lag_samples - window
                 new_cursor = current_write_pos - window
                 lag_ms = 1000 * lag_samples / config.SAMPLE_RATE
-                logger.warning(
+                self._throttled_warning(
                     "Encoder falling behind (%.0fms backlog) — skipping forward, "
                     "discarding %d stale samples. Consider a faster backend (GPU) "
                     "or a shorter SraVaani window.",
@@ -273,7 +277,7 @@ class EncoderWorker:
                 # this is the hard-overwrite case the proactive skip above is
                 # meant to prevent from ever being reached in practice.
                 self.samples_hard_dropped += dropped
-                logger.warning(
+                self._throttled_warning(
                     "Ring buffer overwrote %d un-encoded samples before the "
                     "encoder could read them.", dropped
                 )
