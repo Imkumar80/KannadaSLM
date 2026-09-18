@@ -8,5 +8,4 @@ hf.txt
 err.txt
 results.txt
 verify_output.txt
-models/
 __pycache__/
