@@ -1,0 +1,100 @@
+{
+  "model": "checkpoints\\lumma\\M1-Lumma-100M",
+  "generation_config": {
+    "max_new_tokens": 200,
+    "do_sample": false,
+    "temperature": null,
+    "top_p": null,
+    "repetition_penalty": 1.0
+  },
+  "results": [
+    {
+      "id": "gen_para",
+      "prompt": "ಕರ್ನಾಟಕದ ಬಗ್ಗೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.",
+      "output": " ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ನಲ್ಲಿ, ನೀವು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳನ್ನು ಬರೆಯಬಹುದು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಗಳು ನಿಮ್ಮ ಸ್ವಂತ ಅಭಿಪ್ರಾಯಗಳು. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.9024
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_qa",
+      "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+      "output": " ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಲೇಖನದಲ್ಲಿ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು ಪ್ರಯತ್ನಿಸುತ್ತೇವೆ. ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಈ ಲೇಖನವನ್ನು ಓದಬೇಕು.\nಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.8774
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_grammar",
+      "prompt": "ಈ ವಾಕ್ಯವನ್ನು ಸರಿಪಡಿಸಿ: ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ.",
+      "output": " ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಹೋಗುತ್ತೇನೆ.",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.9495
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_vocab",
+      "prompt": "'ಮಳೆ' ಪದದ ಅರ್ಥವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+      "output": " ಮಳೆ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ. ಮಳೆಗ",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.9333
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_reason",
+      "prompt": "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+      "output": " 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು? 10 ಮಾವಿನಹಣ್ಣುಗಳ",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.8642
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_code1",
+      "prompt": "ನಾಳೆ project submit ಮಾಡಬೇಕು.",
+      "output": " ಈ ರೀತಿ ಮಾಡುವುದರಿಂದ ನಿಮ್ಮ ಎಲ್ಲಾ ಕೆಲಸಗಳು ಸುಲಭವಾಗುತ್ತದೆ. ನೀವು ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತದೆ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನೀವು ಉತ್ತಮ ಫಲಿತಾಂಶಗಳನ್ನು ಪಡೆಯುತ್ತೀರಿ. ನಿಮ್ಮ ಕೆಲಸ",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.843
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_trans_en_kn",
+      "prompt": "Translate to Kannada: The farmer works hard in the field.",
+      "output": " He is a man of great self-discipline, and is a man of great self-control. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He is a man of great self-command, and is a man of great self-command. He",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.9
+      },
+      "is_degenerate": true
+    },
+    {
+      "id": "gen_en",
+      "prompt": "Write a short paragraph about Karnataka.",
+      "output": " Karnataka is a state in South India. Karnataka is the 22nd largest state in India, and the 11th most populous. Karnataka is the second most populous state in India, and the 10th most populous in the world. Karnataka is known for its beautiful nature, and its many natural and cultural sites. Karnataka is also known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites. Karnataka is known for its many ancient and ancient sites, and its many ancient and ancient sites",
+      "tokens_generated": 200,
+      "hit_eos": false,
+      "metrics": {
+        "bigram_repetition_rate": 0.7059
+      },
+      "is_degenerate": true
+    }
+  ]
+}

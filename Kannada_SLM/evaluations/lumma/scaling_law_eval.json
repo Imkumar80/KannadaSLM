@@ -1,0 +1,47 @@
+{
+  "Base (0)": {
+    "loss": 4.376874,
+    "perplexity": 79.5889,
+    "num_chunks": 1242,
+    "total_tokens": 1272177,
+    "total_raw_chars": 4772584,
+    "per_char_cross_entropy": 1.166697,
+    "tokens_per_char": 0.2666
+  },
+  "10M (LR=2e-5)": {
+    "loss": 3.006986,
+    "perplexity": 20.2263,
+    "num_chunks": 1242,
+    "total_tokens": 1272177,
+    "total_raw_chars": 4772584,
+    "per_char_cross_entropy": 0.80154,
+    "tokens_per_char": 0.2666
+  },
+  "10M (LR=1e-5)": {
+    "loss": 3.096187,
+    "perplexity": 22.1135,
+    "num_chunks": 1242,
+    "total_tokens": 1272177,
+    "total_raw_chars": 4772584,
+    "per_char_cross_entropy": 0.825318,
+    "tokens_per_char": 0.2666
+  },
+  "10M (LR=5e-6)": {
+    "loss": 3.219791,
+    "perplexity": 25.0229,
+    "num_chunks": 1242,
+    "total_tokens": 1272177,
+    "total_raw_chars": 4772584,
+    "per_char_cross_entropy": 0.858266,
+    "tokens_per_char": 0.2666
+  },
+  "26.7M (LR=2e-5)": {
+    "loss": 2.865619,
+    "perplexity": 17.5599,
+    "num_chunks": 1242,
+    "total_tokens": 1272177,
+    "total_raw_chars": 4772584,
+    "per_char_cross_entropy": 0.763858,
+    "tokens_per_char": 0.2666
+  }
+}

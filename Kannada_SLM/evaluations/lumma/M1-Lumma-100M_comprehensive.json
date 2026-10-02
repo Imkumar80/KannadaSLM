@@ -1,0 +1,257 @@
+{
+  "metadata": {
+    "checkpoint": "C:\\Users\\ug-ise\\Kannada_SLM\\Kannada_SLM\\checkpoints\\lumma\\M1-Lumma-100M",
+    "total_parameters": 649281964,
+    "device": "cuda",
+    "max_new_tokens": 200
+  },
+  "validation": {
+    "loss": 3.221496,
+    "perplexity": 25.0656,
+    "num_chunks": 18,
+    "total_tokens": 19118,
+    "total_raw_chars": 74166,
+    "per_char_cross_entropy": 0.830415,
+    "tokens_per_char": 0.2578
+  },
+  "generations": [
+    {
+      "id": "gen_para",
+      "category": "generation",
+      "prompt": "ಕರ್ನಾಟಕದ ಬಗ್ಗೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.",
+      "response": " ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಿ. ಈ ಪ್ಯಾರಾಗ್ರಾಫ್ ನಲ್ಲಿ ನೀವು ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ",
+      "input_tokens": 11,
+      "output_tokens": 200,
+      "latency_seconds": 5.929,
+      "tokens_per_second": 33.73,
+      "quality_metrics": {
+        "char_count": 905,
+        "word_count": 118,
+        "kannada_char_ratio": 0.8519,
+        "bigram_repetition_rate": 0.9316,
+        "trigram_repetition_rate": 0.931,
+        "unique_word_ratio": 0.0678
+      }
+    },
+    {
+      "id": "gen_qa",
+      "category": "qa",
+      "prompt": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+      "response": " ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಹುಡುಕಲು, ನಾವು ಮೊದಲು ಈ ಪ್ರಶ್ನೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬೇಕು. ನಾವು ಈ ಪ್ರಶ್ನೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಂಡರೆ, ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವನ್ನು ಕಂಡುಕೊಳ್ಳುತ್ತೇವೆ. ನಾವು ಈ ಪ್ರಶ್ನೆಗೆ",
+      "input_tokens": 5,
+      "output_tokens": 200,
+      "latency_seconds": 5.796,
+      "tokens_per_second": 34.5,
+      "quality_metrics": {
+        "char_count": 950,
+        "word_count": 111,
+        "kannada_char_ratio": 0.86,
+        "bigram_repetition_rate": 0.8545,
+        "trigram_repetition_rate": 0.8165,
+        "unique_word_ratio": 0.0991
+      }
+    },
+    {
+      "id": "gen_grammar",
+      "category": "grammar",
+      "prompt": "ಈ ವಾಕ್ಯವನ್ನು ಸರಿಪಡಿಸಿ: ನಾನು ನಿನ್ನೆ ಶಾಲೆಗೆ ಹೋಗುತ್ತಾನೆ.",
+      "response": " ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು ಶಾಲೆಗೆ ಹೋಗುವುದಿಲ್ಲ. ನಾನು ಇಂದು",
+      "input_tokens": 14,
+      "output_tokens": 200,
+      "latency_seconds": 5.791,
+      "tokens_per_second": 34.54,
+      "quality_metrics": {
+        "char_count": 1000,
+        "word_count": 134,
+        "kannada_char_ratio": 0.833,
+        "bigram_repetition_rate": 0.9699,
+        "trigram_repetition_rate": 0.9697,
+        "unique_word_ratio": 0.0299
+      }
+    },
+    {
+      "id": "gen_vocab",
+      "category": "vocabulary",
+      "prompt": "'ಮಳೆ' ಪದದ ಅರ್ಥವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+      "response": " ಮಳೆ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗಾಲ ಎಂದರೆ ಮಳೆಗಾಲ, ಮಳೆಗ",
+      "input_tokens": 14,
+      "output_tokens": 200,
+      "latency_seconds": 5.799,
+      "tokens_per_second": 34.49,
+      "quality_metrics": {
+        "char_count": 527,
+        "word_count": 76,
+        "kannada_char_ratio": 0.8083,
+        "bigram_repetition_rate": 0.9333,
+        "trigram_repetition_rate": 0.9324,
+        "unique_word_ratio": 0.0658
+      }
+    },
+    {
+      "id": "gen_reason",
+      "category": "reasoning",
+      "prompt": "ರಮೇಶ್ ಬಳಿ 10 ಮಾವಿನಹಣ್ಣುಗಳಿವೆ. ಅವನು 3 ಹಣ್ಣುಗಳನ್ನು ಕೊಟ್ಟನು. ಅವನ ಬಳಿ ಎಷ್ಟು ಉಳಿದವು?",
+      "response": " 1. 10 ಮಾವಿನಹಣ್ಣುಗಳು 2. 10 ಮಾವಿನಹಣ್ಣುಗಳು 3. 10 ಮಾವಿನಹಣ್ಣುಗಳು 4. 10 ಮಾವಿನಹಣ್ಣುಗಳು 5. 10 ಮಾವಿನಹಣ್ಣುಗಳು 6. 10 ಮಾವಿನಹಣ್ಣುಗಳು 7. 10 ಮಾವಿನಹಣ್ಣುಗಳು 8. 10 ಮಾವಿನಹಣ್ಣುಗಳು 9. 10 ಮಾವಿನಹಣ್ಣುಗಳು 10. 10 ಮಾವಿನಹಣ್ಣುಗಳು 11. 10 ಮಾವಿನಹಣ್ಣುಗಳು 12. 10 ಮಾವಿನಹಣ್ಣುಗಳು 13. 10 ಮಾವಿನಹಣ್ಣುಗಳು 14. 10 ಮಾವಿನಹಣ್ಣುಗಳು 15. 10 ಮಾವಿನಹಣ್ಣುಗಳು 16. 10 ಮಾವಿನಹಣ್ಣುಗಳು 17. 10 ಮಾವಿನಹಣ್ಣುಗಳು 18. ",
+      "input_tokens": 27,
+      "output_tokens": 200,
+      "latency_seconds": 5.807,
+      "tokens_per_second": 34.44,
+      "quality_metrics": {
+        "char_count": 353,
+        "word_count": 52,
+        "kannada_char_ratio": 0.6261,
+        "bigram_repetition_rate": 0.3137,
+        "trigram_repetition_rate": 0.0,
+        "unique_word_ratio": 0.3846
+      }
+    },
+    {
+      "id": "gen_code1",
+      "category": "code_mixing",
+      "prompt": "ನಾಳೆ project submit ಮಾಡಬೇಕು.",
+      "response": " ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿ. ನಿಮ್ಮ project ಗೆ project submit ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ project ಗೆ",
+      "input_tokens": 7,
+      "output_tokens": 200,
+      "latency_seconds": 5.793,
+      "tokens_per_second": 34.53,
+      "quality_metrics": {
+        "char_count": 1156,
+        "word_count": 186,
+        "kannada_char_ratio": 0.3365,
+        "bigram_repetition_rate": 0.9514,
+        "trigram_repetition_rate": 0.9457,
+        "unique_word_ratio": 0.0376
+      }
+    },
+    {
+      "id": "gen_code2",
+      "category": "code_mixing",
+      "prompt": "ನನಗೆ ಈ code ಅರ್ಥ ಆಗ್ತಿಲ್ಲ.",
+      "response": " ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು thing ಇದೆ. ಈ code ನಲ್ಲಿ ಒಂದು",
+      "input_tokens": 9,
+      "output_tokens": 200,
+      "latency_seconds": 5.787,
+      "tokens_per_second": 34.56,
+      "quality_metrics": {
+        "char_count": 830,
+        "word_count": 172,
+        "kannada_char_ratio": 0.4506,
+        "bigram_repetition_rate": 0.9649,
+        "trigram_repetition_rate": 0.9647,
+        "unique_word_ratio": 0.0349
+      }
+    },
+    {
+      "id": "gen_trans_en_kn",
+      "category": "translation",
+      "prompt": "Translate to Kannada: The farmer works hard in the field.",
+      "response": " He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is a hard worker. He is",
+      "input_tokens": 13,
+      "output_tokens": 200,
+      "latency_seconds": 5.808,
+      "tokens_per_second": 34.44,
+      "quality_metrics": {
+        "char_count": 699,
+        "word_count": 167,
+        "kannada_char_ratio": 0.0,
+        "bigram_repetition_rate": 0.9699,
+        "trigram_repetition_rate": 0.9697,
+        "unique_word_ratio": 0.0299
+      }
+    },
+    {
+      "id": "gen_trans_kn_en",
+      "category": "translation",
+      "prompt": "ಈ ವಾಕ್ಯವನ್ನು ಇಂಗ್ಲಿಷ್ಗೆ ಅನುವಾದಿಸಿ: ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ.",
+      "response": " ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ನನ್ನ ಸ್ನೇಹಿತರನ್ನು ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತೇನೆ.",
+      "input_tokens": 20,
+      "output_tokens": 200,
+      "latency_seconds": 5.826,
+      "tokens_per_second": 34.33,
+      "quality_metrics": {
+        "char_count": 900,
+        "word_count": 100,
+        "kannada_char_ratio": 0.8667,
+        "bigram_repetition_rate": 0.9495,
+        "trigram_repetition_rate": 0.949,
+        "unique_word_ratio": 0.05
+      }
+    },
+    {
+      "id": "gen_en",
+      "category": "english_control",
+      "prompt": "Write a short paragraph about Karnataka.",
+      "response": " (100 words)\nKarnataka is a state in South India. It is the 22nd largest state in India. Karnataka is known for its cultural and historical significance. It is a part of the Indian state of Karnataka. Karnataka is the second largest state in India by area. Karnataka is known for its diverse culture and its rich history. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its cultural and historical significance. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its diverse culture and its rich history. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its cultural and historical significance. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its diverse culture and its rich history. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its cultural and historical significance. Karnataka is a part of the Indian state of Karnataka. Karnataka is known for its diverse culture and its",
+      "input_tokens": 8,
+      "output_tokens": 200,
+      "latency_seconds": 5.966,
+      "tokens_per_second": 33.52,
+      "quality_metrics": {
+        "char_count": 1021,
+        "word_count": 175,
+        "kannada_char_ratio": 0.0,
+        "bigram_repetition_rate": 0.7356,
+        "trigram_repetition_rate": 0.6821,
+        "unique_word_ratio": 0.1829
+      }
+    }
+  ],
+  "repetition_metrics": {
+    "mean_bigram_repetition": 0.8574,
+    "mean_trigram_repetition": 0.8161,
+    "mean_unique_word_ratio": 0.0982,
+    "max_bigram_repetition": 0.9699,
+    "num_degenerate": 9,
+    "num_prompts": 10
+  },
+  "throughput": {
+    "total_training_time_seconds": 18740.93090081215,
+    "total_training_time_hours": 5.21,
+    "eval_loss": 3.2207295894622803,
+    "eval_runtime": 1.292
+  },
+  "character_exposure": {
+    "total_chars_trained": 100001244,
+    "total_docs": 50194,
+    "avg_chars_per_doc": 1992.3,
+    "data_overlap_with_10m": 0,
+    "chars_per_lumma_token": 3.88
+  },
+  "context_coverage": {
+    "total_tokens": 19118,
+    "full_1024_windows": 18,
+    "remainder_tokens": 686,
+    "packing_efficiency": 0.9641,
+    "avg_tokens_per_window": 1024,
+    "note": "Lumma packs efficiently due to high-fertility tokenizer"
+  },
+  "comparison_10m_vs_100m": {
+    "available": true,
+    "loss_progression": {
+      "baseline": {
+        "loss": 4.322157,
+        "perplexity": 75.351
+      },
+      "m10": {
+        "loss": 3.375236,
+        "perplexity": 29.2312
+      },
+      "m100": {
+        "loss": 3.221496,
+        "perplexity": 25.0656
+      }
+    },
+    "loss_delta": {
+      "baseline_to_10m": 0.9469,
+      "baseline_to_100m": 1.1007,
+      "10m_to_100m": 0.1537,
+      "ppl_10m": 29.2312,
+      "ppl_100m": 25.0656,
+      "ppl_improvement_pct": 14.25
+    },
+    "tokenizer_comparison": {
+      "m10_mean_tokens_per_word": 1.7089,
+      "m100_val_tokens_per_char": 0.2578
+    }
+  }
+}

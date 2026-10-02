@@ -1,0 +1,16 @@
+{
+  "corpus_name": "train_100m_fresh",
+  "target_chars": 100000000,
+  "actual_chars": 100001244,
+  "num_docs": 50194,
+  "excluded_10m_docs": 3517,
+  "overlap_with_10m": 0,
+  "seed": 42,
+  "source_distribution": {
+    "sangraha": 50194
+  },
+  "file_size_mb": 259.99,
+  "avg_chars_per_doc": 1992.3,
+  "source_file": "C:\\Users\\ug-ise\\Kannada_SLM\\Kannada_SLM\\data\\final\\train.jsonl",
+  "output_file": "C:\\Users\\ug-ise\\Kannada_SLM\\Kannada_SLM\\data\\cpt\\train_100m_fresh.jsonl"
+}

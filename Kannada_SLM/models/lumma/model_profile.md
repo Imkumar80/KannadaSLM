@@ -47,9 +47,10 @@
 - It is **not** used as a CPT starting point.
 
 ## Experiments Using This Model
-| Experiment | Data     | Checkpoint                       |
-|------------|----------|----------------------------------|
-| B1         | 10M CPT  | `checkpoints/lumma/M1-Lumma-10M` |
+| Experiment | Data     | Checkpoint                        | Notes                              |
+|------------|----------|-----------------------------------|------------------------------------|
+| B1         | 10M CPT  | `checkpoints/lumma/M1-Lumma-10M`  | Initial run, 3,517 docs            |
+| B2         | 100M CPT | `checkpoints/lumma/M1-Lumma-100M` | Fresh data, zero overlap with B1   |
 
 ## Key Differences from Qwen
 

@@ -1,9 +1,66 @@
+# ── Python & Environments ───────────────────────────────────────────────────
 __pycache__/
 *.pyc
-checkpoints/
-data/
-.hf_cache/
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
 .venv/
-*.log
+env/
+venv/
+
+# ── Model Checkpoints & Large Weights (Do NOT push to GitHub) ────────────────
+checkpoints/
+**/checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.nemo
+*.onnx
+lightning_logs/
+
+# ── Large Datasets & Caches ──────────────────────────────────────────────────
+data/
+**/data/
+.hf_cache/
+**/.hf_cache/
+unsloth_compiled_cache/
+*.jsonl
+*.csv.gz
+*.tar
+*.tar.gz
+*.zip
+
+# ── Audio & Media Artifacts ──────────────────────────────────────────────────
+*.wav
+*.mp3
+*.flac
+*.ogg
+temp_mic_recording.wav
+
+# ── Binaries & Large Dynamic Libraries ───────────────────────────────────────
+*.dll
+*.so
+*.dylib
+*.exe
+nvvm.dll
+
+# ── Temporary / Scratch Files & Logs ─────────────────────────────────────────
 scratch_test/
+*.log
+output.txt
+transcribe_test_out.json
 task.md
+
+# ── System & Editor Files ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -74,11 +74,16 @@ def resolve_path(path_str):
 
 def tokenize_and_pack(dataset, tokenizer, max_length, add_special_tokens=False):
     """Tokenize and pack texts into fixed-length chunks for CLM training."""
+    
+    model_max_context = getattr(tokenizer, "model_max_length", 12288)
+    if model_max_context > 100000:
+        model_max_context = 12288
 
     def tokenize(batch):
         return tokenizer(
             batch["text"],
-            truncation=False,
+            truncation=True,
+            max_length=model_max_context,
             add_special_tokens=add_special_tokens,
         )
 
