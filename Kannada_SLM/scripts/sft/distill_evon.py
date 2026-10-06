@@ -1,57 +1,69 @@
+"""scripts/sft/distill_evon_vllm.py
+
+Production Gnani-Evon -> Kannada SFT distillation through a local vLLM
+OpenAI-compatible server.
+
+Pipeline:
+    Kannada Wikipedia -> clean passage -> Gnani-Evon via vLLM
+    -> JSON QA -> quality filters -> dedup -> JSONL
+
+The writer is single-threaded, so concurrent workers never write the same
+JSONL file. Existing accepted samples are loaded on startup, making the run
+resumable. The final file is capped at exactly --target samples.
+
+Server:
+    http://localhost:8000/v1
+    gnani/gnani-evon-v3.3-30B-A3B
+
+Recommended full run:
+    python scripts/sft/distill_evon_vllm.py --target 3000 --workers 32
+
+Smoke test:
+    python scripts/sft/distill_evon_vllm.py --target 20 --workers 4
 """
-scripts/sft/distill_evon_vllm.py
 
-Async Kannada QA distillation from Gnani-Evon via a locally-served vLLM
-OpenAI-compatible endpoint. Same strategy as generate_sft_with_teacher.py
-(real Wikipedia passage -> teacher invents question + answer) but using
-vLLM's continuous batching instead of manual HF generate() batching for
-much higher throughput.
+from __future__ import annotations
 
-Requires a vLLM (or SGLang) server already running on localhost:8000
-serving gnani/gnani-evon-v3.3-30B-A3B.
-
-Output: train only, by design (data/sft/train_sft_evon_vllm.jsonl).
-No validation split here -- combine with val data from the other
-pipelines at merge time, or add --val-ratio if this becomes the sole
-source for a given run.
-
-Usage:
-  python scripts/sft/distill_evon_vllm.py --target 20 --workers 4   # smoke run, read the file after
-  python scripts/sft/distill_evon_vllm.py --target 5000 --workers 32
-"""
-
+import argparse
 import asyncio
 import json
 import logging
 import re
-import argparse
 from pathlib import Path
+from typing import Any
+
 from datasets import load_dataset
 from openai import AsyncOpenAI
 
-logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(message)s", datefmt="%H:%M:%S")
 
-
-def log(msg: str):
-    logging.info(msg)
-
+logging.basicConfig(
+    level=logging.INFO,
+    format="[%(asctime)s] %(message)s",
+    datefmt="%H:%M:%S",
+)
+LOG = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 OUTPUT_DIR = PROJECT_ROOT / "data" / "sft"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_FILE = OUTPUT_DIR / "train_sft_evon_vllm.jsonl"
 
+VLLM_BASE_URL = "http://localhost:8000/v1"
+DEFAULT_MODEL = "gnani/gnani-evon-v3.3-30B-A3B"
+
 TEACHER_SYSTEM = """ನೀವು ಕನ್ನಡದ ಭಾಷಾ ತಜ್ಞ. ನಿಮ್ಮ ಕೆಲಸ: ಕೊಟ್ಟ ಕನ್ನಡ ಪ್ಯಾರಾಗ್ರಾಫ್‌ನಿಂದ ಒಂದು ನೈಸರ್ಗಿಕ ಪ್ರಶ್ನೋತ್ತರ ಜೋಡಿ ತಯಾರಿಸಿ.
 
 ನಿಯಮಗಳು:
-1. ಪ್ರಶ್ನೆ ಮತ್ತು ಉತ್ತರ ಎರಡೂ ಸ್ಪಷ್ಟ ಕನ್ನಡದಲ್ಲಿರಬೇಕು
+1. ಪ್ರಶ್ನೆ ಮತ್ತು ಉತ್ತರ ಎರಡೂ ಸ್ಪಷ್ಟ ಕನ್ನಡದಲ್ಲಿರಬೇಕು.
 2. ಇಂಗ್ಲಿಷ್ ವಾಕ್ಯ ರಚನೆ (SVO) ಭಾಷಾಂತರಿಸಬೇಡಿ.
 3. ನಿಮ್ಮ ಉತ್ತರವು ಕೇವಲ 1-2 ಪದಗಳಾಗಿರಬಾರದು.
 4. ಉತ್ತರವು ಸಂಪೂರ್ಣ ವಾಕ್ಯಗಳಲ್ಲಿರಬೇಕು ಮತ್ತು 15 ರಿಂದ 45 ಪದಗಳಷ್ಟು ಉದ್ದವಿರಬೇಕು.
-5. ಯಾವುದೇ ಯೋಚನೆ, ವಿವರಣೆ ಅಥವಾ <think> ಟ್ಯಾಗ್ ಬರೆಯಬೇಡಿ -- ನೇರವಾಗಿ ಕೆಳಗಿನ JSON ಮಾತ್ರ ಔಟ್‌ಪುಟ್ ಮಾಡಿ
-6. JSON ಮಾತ್ರ ಔಟ್‌ಪುಟ್ ಮಾಡಿ: {"question": "...", "answer": "..."}"""
+5. ಉತ್ತರವು ಕೊಟ್ಟ ಪ್ಯಾರಾಗ್ರಾಫ್‌ನ ಮಾಹಿತಿಯನ್ನೇ ಆಧರಿಸಿರಬೇಕು. ಹೊರಗಿನ ಮಾಹಿತಿಯನ್ನು ಊಹಿಸಬೇಡಿ.
+6. ಯಾವುದೇ ಯೋಚನೆ, ವಿವರಣೆ ಅಥವಾ <think> ಟ್ಯಾಗ್ ಬರೆಯಬೇಡಿ.
+7. JSON ಮಾತ್ರ ಔಟ್‌ಪುಟ್ ಮಾಡಿ:
+{"question": "...", "answer": "..."}"""
 
-PROMPT_TEMPLATE = """ಈ ಕನ್ನಡ ಪ್ಯಾರಾಗ್ರಾಫ್ ಓದಿ ಒಂದು ಸ್ಪಷ್ಟ ಪ್ರಶ್ನೋತ್ತರ ಜೋಡಿ ಮಾಡಿ:
+PROMPT_TEMPLATE = """ಈ ಕನ್ನಡ ಪ್ಯಾರಾಗ್ರಾಫ್ ಓದಿ, ಪ್ಯಾರಾಗ್ರಾಫ್‌ನಲ್ಲಿರುವ ಮಾಹಿತಿಯಿಂದ ಮಾತ್ರ ಒಂದು ಸ್ಪಷ್ಟ ಮತ್ತು ನೈಸರ್ಗಿಕ ಪ್ರಶ್ನೋತ್ತರ ಜೋಡಿ ಮಾಡಿ.
 
 ಪ್ಯಾರಾಗ್ರಾಫ್:
 {passage}
@@ -60,15 +72,20 @@ JSON ಉತ್ತರ (question ಮತ್ತು answer ಮಾತ್ರ):"""
 
 KANNADA_RE = re.compile(r"[\u0C80-\u0CFF]")
 THINK_TAG_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+BAD_PREFIXES = (
+    "sure",
+    "certainly",
+    "of course",
+    "here is",
+    "here's",
+    "the answer",
+)
 
 client = AsyncOpenAI(
-    base_url="http://localhost:8000/v1",
+    base_url=VLLM_BASE_URL,
     api_key="empty",
 )
 
-
-# -- Quality filters (ported from generate_sft_with_teacher.py -- don't let
-#    this pipeline silently accept worse data than the other one) -----------
 
 def kannada_char_ratio(text: str) -> float:
     non_ws = re.findall(r"\S", text)
@@ -85,13 +102,22 @@ def strip_think(text: str) -> str:
     return THINK_TAG_RE.sub("", text).strip()
 
 
+def normalize(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def question_key(text: str) -> str:
+    text = normalize(text).lower()
+    text = re.sub(r"[?!.,:;\-–—"'“”‘’()\[\]{}]", "", text)
+    return text
+
+
 def is_valid_question(text: str) -> bool:
     wc = word_count(text)
-    if not (3 <= wc <= 40):
-        return False
-    if kannada_char_ratio(text) < 0.35:
-        return False
-    return True
+    return (
+        3 <= wc <= 40
+        and kannada_char_ratio(text) >= 0.35
+    )
 
 
 def is_valid_answer(text: str) -> bool:
@@ -100,101 +126,276 @@ def is_valid_answer(text: str) -> bool:
         return False
     if kannada_char_ratio(text) < 0.55:
         return False
-    english_starts = ("sure", "certainly", "of course", "here is", "here's", "the answer")
-    if text.lower().strip().startswith(english_starts):
+    if text.lower().strip().startswith(BAD_PREFIXES):
         return False
     return True
 
 
-async def generate_qa(passage: str, model_name: str) -> dict | None:
-    """Call the vLLM server to generate a QA pair. Think-tags suppressed at
-    the request level AND stripped defensively from the raw response before
-    brace-based JSON extraction, so a reasoning block containing stray
-    braces can't corrupt the parse."""
-    user_msg = PROMPT_TEMPLATE.format(passage=passage[:600])
+def load_existing() -> tuple[list[dict[str, Any]], set[str]]:
+    """Load prior accepted samples so the run can resume safely."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
 
-    try:
-        response = await client.chat.completions.create(
-            model=model_name,
-            messages=[
-                {"role": "system", "content": TEACHER_SYSTEM},
-                {"role": "user", "content": user_msg},
-            ],
-            temperature=0.4,
-            top_p=0.85,
-            max_tokens=256,
-            presence_penalty=0.0,
-            frequency_penalty=0.0,  # intentionally off -- see module docstring
-            extra_body={"enable_thinking": False},
-        )
+    if not OUTPUT_FILE.exists():
+        return rows, seen
 
-        content = response.choices[0].message.content.strip()
-        content = strip_think(content)
+    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+        for line_no, line in enumerate(f, 1):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                LOG.warning("Skipping malformed existing line %d", line_no)
+                continue
 
-        if "{" not in content or "}" not in content:
-            return None
+            messages = row.get("messages")
+            if not isinstance(messages, list) or len(messages) != 2:
+                continue
 
-        json_str = content[content.find("{"):content.rfind("}") + 1]
-        data = json.loads(json_str)
+            q = normalize(str(messages[0].get("content", "")))
+            a = normalize(str(messages[1].get("content", "")))
+            if not q or not a:
+                continue
 
-        q = strip_think(str(data.get("question", "")).strip())
-        a = strip_think(str(data.get("answer", "")).strip())
+            key = question_key(q)
+            if key in seen:
+                continue
 
-        if not q or not a:
-            return None
-        if not is_valid_question(q):
-            return None
-        if not is_valid_answer(a):
-            return None
+            clean = {
+                "messages": [
+                    {"role": "user", "content": q},
+                    {"role": "assistant", "content": a},
+                ]
+            }
+            rows.append(clean)
+            seen.add(key)
 
-        return {
-            "messages": [
-                {"role": "user", "content": q},
-                {"role": "assistant", "content": a}
-            ]
-        }
+    return rows, seen
 
-    except Exception:
+
+def extract_json(content: str) -> dict[str, Any] | None:
+    """Extract the outermost JSON object defensively."""
+    content = strip_think(content)
+
+    start = content.find("{")
+    end = content.rfind("}")
+    if start < 0 or end <= start:
         return None
 
+    try:
+        data = json.loads(content[start : end + 1])
+    except json.JSONDecodeError:
+        return None
 
-async def worker(queue: asyncio.Queue, out_file, model_name: str, stats: dict):
-    while True:
-        passage = await queue.get()
+    return data if isinstance(data, dict) else None
+
+
+async def generate_qa(
+    passage: str,
+    model_name: str,
+    semaphore: asyncio.Semaphore,
+) -> dict[str, Any] | None:
+    """Generate and validate one grounded QA pair."""
+    passage = normalize(passage)
+
+    # Keep the prompt small and deterministic enough for high throughput.
+    user_msg = PROMPT_TEMPLATE.format(passage=passage[:900])
+
+    async with semaphore:
+        try:
+            response = await client.chat.completions.create(
+                model=model_name,
+                messages=[
+                    {"role": "system", "content": TEACHER_SYSTEM},
+                    {"role": "user", "content": user_msg},
+                ],
+                temperature=0.4,
+                top_p=0.85,
+                max_tokens=192,
+                presence_penalty=0.0,
+                frequency_penalty=0.0,
+                extra_body={"enable_thinking": False},
+            )
+
+            content = response.choices[0].message.content or ""
+            data = extract_json(content)
+            if data is None:
+                return None
+
+            q = normalize(strip_think(str(data.get("question", ""))))
+            a = normalize(strip_think(str(data.get("answer", ""))))
+
+            if not q or not a:
+                return None
+            if not is_valid_question(q):
+                return None
+            if not is_valid_answer(a):
+                return None
+            if question_key(q) == question_key(a):
+                return None
+
+            return {
+                "messages": [
+                    {"role": "user", "content": q},
+                    {"role": "assistant", "content": a},
+                ]
+            }
+
+        except Exception as exc:
+            LOG.debug("Generation exception: %s: %s", type(exc).__name__, exc)
+            return None
+
+
+async def worker(
+    worker_id: int,
+    queue: asyncio.Queue,
+    results: asyncio.Queue,
+    model_name: str,
+    semaphore: asyncio.Semaphore,
+    stop_event: asyncio.Event,
+    stats: dict[str, int],
+) -> None:
+    while not stop_event.is_set():
+        try:
+            passage = await asyncio.wait_for(queue.get(), timeout=1.0)
+        except asyncio.TimeoutError:
+            continue
+
         if passage is None:
             queue.task_done()
             break
 
-        result = await generate_qa(passage, model_name)
+        stats["submitted"] += 1
+        result = await generate_qa(passage, model_name, semaphore)
 
-        if result:
-            with open(out_file, "a", encoding="utf-8") as f:
-                f.write(json.dumps(result, ensure_ascii=False) + "\n")
-            stats["accepted"] += 1
-            if stats["accepted"] % 10 == 0:
-                log(f"Progress: {stats['accepted']}/{stats['target']} samples generated "
-                    f"(rejected: {stats['rejected']})")
-        else:
+        if result is None:
             stats["rejected"] += 1
+        else:
+            await results.put(result)
 
         queue.task_done()
 
 
-async def main():
-    parser = argparse.ArgumentParser(description="Distill Evon via local vLLM server")
-    parser.add_argument("--target", type=int, default=100, help="Number of QA pairs to generate")
-    parser.add_argument("--workers", type=int, default=32, help="Number of concurrent requests")
-    parser.add_argument("--model", type=str, default="gnani/gnani-evon-v3.3-30B-A3B")
+async def writer(
+    results: asyncio.Queue,
+    seen_questions: set[str],
+    existing_count: int,
+    target: int,
+    stats: dict[str, int],
+    stop_event: asyncio.Event,
+) -> None:
+    """Single writer: guarantees exactly target accepted rows."""
+    current = existing_count
+
+    mode = "a"
+    with open(OUTPUT_FILE, mode, encoding="utf-8") as f:
+        while current < target:
+            result = await results.get()
+
+            q = result["messages"][0]["content"]
+            key = question_key(q)
+
+            if key in seen_questions:
+                stats["duplicates"] += 1
+                results.task_done()
+                continue
+
+            seen_questions.add(key)
+            f.write(json.dumps(result, ensure_ascii=False) + "\n")
+            f.flush()
+
+            current += 1
+            stats["accepted"] = current
+
+            if current % 25 == 0 or current == target:
+                LOG.info(
+                    "Progress: %d/%d accepted | submitted=%d rejected=%d duplicates=%d",
+                    current,
+                    target,
+                    stats["submitted"],
+                    stats["rejected"],
+                    stats["duplicates"],
+                )
+
+            results.task_done()
+
+    stop_event.set()
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="High-throughput Gnani-Evon Kannada QA distillation via vLLM"
+    )
+    parser.add_argument(
+        "--target",
+        type=int,
+        default=3000,
+        help="Final number of accepted samples in the output file.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=32,
+        help="Number of async generation workers.",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=DEFAULT_MODEL,
+        help="Model name exposed by vLLM.",
+    )
+    parser.add_argument(
+        "--queue-size",
+        type=int,
+        default=128,
+        help="Maximum number of Wikipedia passages waiting for workers.",
+    )
+    parser.add_argument(
+        "--max-concurrent-requests",
+        type=int,
+        default=32,
+        help="Maximum simultaneous requests sent to vLLM.",
+    )
     args = parser.parse_args()
 
-    log(f"Starting async generation targeting {args.target} samples using vLLM...")
-    log(f"Endpoint: http://localhost:8000/v1 | Model: {args.model}")
+    if args.target <= 0:
+        raise ValueError("--target must be > 0")
+    if args.workers <= 0:
+        raise ValueError("--workers must be > 0")
+
+    existing_rows, seen_questions = load_existing()
+
+    if len(existing_rows) >= args.target:
+        LOG.info(
+            "Output already contains %d valid unique samples; target is %d. Nothing to do.",
+            len(existing_rows),
+            args.target,
+        )
+        return
+
+    LOG.info(
+        "Starting Gnani-Evon vLLM distillation: target=%d, workers=%d",
+        args.target,
+        args.workers,
+    )
+    LOG.info("Endpoint: %s | Model: %s", VLLM_BASE_URL, args.model)
+    LOG.info("Existing accepted samples: %d", len(existing_rows))
 
     try:
-        await client.models.list()
-        log("Connected to vLLM server successfully!")
-    except Exception:
-        log("ERROR: Could not connect to vLLM. Make sure it is running on localhost:8000!")
+        models = await client.models.list()
+        model_ids = [m.id for m in models.data]
+        if args.model not in model_ids:
+            LOG.warning(
+                "Requested model '%s' not returned by /models. Available: %s",
+                args.model,
+                model_ids,
+            )
+        LOG.info("Connected to vLLM successfully.")
+    except Exception as exc:
+        LOG.error(
+            "Could not connect to vLLM at %s: %s",
+            VLLM_BASE_URL,
+            exc,
+        )
         return
 
     dataset = load_dataset(
@@ -204,37 +405,130 @@ async def main():
         streaming=True,
     )
 
-    queue = asyncio.Queue(maxsize=args.workers * 2)
-    stats = {"accepted": 0, "rejected": 0, "target": args.target}
+    queue: asyncio.Queue = asyncio.Queue(maxsize=max(args.queue_size, args.workers))
+    results: asyncio.Queue = asyncio.Queue(maxsize=max(args.workers * 2, 64))
+    semaphore = asyncio.Semaphore(args.max_concurrent_requests)
+    stop_event = asyncio.Event()
 
-    workers = [
-        asyncio.create_task(worker(queue, OUTPUT_FILE, args.model, stats))
-        for _ in range(args.workers)
+    stats = {
+        "submitted": 0,
+        "accepted": len(existing_rows),
+        "rejected": 0,
+        "duplicates": 0,
+    }
+
+    writer_task = asyncio.create_task(
+        writer(
+            results,
+            seen_questions,
+            len(existing_rows),
+            args.target,
+            stats,
+            stop_event,
+        )
+    )
+
+    worker_tasks = [
+        asyncio.create_task(
+            worker(
+                i,
+                queue,
+                results,
+                args.model,
+                semaphore,
+                stop_event,
+                stats,
+            )
+        )
+        for i in range(args.workers)
     ]
 
-    log("Streaming dataset and feeding workers...")
-    for item in dataset:
-        text = item.get("text", "")
-        if len(text) < 300 or len(KANNADA_RE.findall(text)) < 50:
-            continue
+    LOG.info("Streaming Kannada Wikipedia passages...")
 
-        await queue.put(text)
+    try:
+        for item in dataset:
+            if stop_event.is_set():
+                break
 
-        if stats["accepted"] >= args.target:
-            break
+            text = normalize(item.get("text", ""))
+            if len(text) < 300:
+                continue
 
-    for _ in range(args.workers):
-        await queue.put(None)
+            # Require enough Kannada content before spending teacher inference.
+            if len(KANNADA_RE.findall(text)) < 100:
+                continue
 
-    await queue.join()
+            # Skip very long / reference-heavy pages where the first paragraph
+            # is unlikely to form a clean standalone QA source.
+            paragraphs = [
+                normalize(p)
+                for p in re.split(r"\n{2,}", text)
+                if len(normalize(p)) >= 300
+            ]
+            if not paragraphs:
+                continue
 
-    rejection_rate = stats["rejected"] / max(1, stats["accepted"] + stats["rejected"]) * 100
-    log(f"Generation complete! Saved {stats['accepted']} samples to {OUTPUT_FILE}")
-    log(f"Rejected: {stats['rejected']} ({rejection_rate:.1f}%)")
-    if rejection_rate > 50:
-        log("Rejection rate is high -- worth checking a few raw responses manually "
-            "(e.g. via --target 10 --workers 2) before scaling up further.")
+            # Prefer a single coherent paragraph rather than arbitrary 600 chars.
+            passage = max(paragraphs[:8], key=len)
+            if len(passage) > 1500:
+                passage = passage[:1500]
+
+            await queue.put(passage)
+
+            # Keep the producer from flooding the queue once enough requests
+            # are in flight near the target.
+            if stats["submitted"] >= args.target * 3:
+                # A high rejection rate can require more than 3x attempts.
+                # Wait for current work before deciding whether more passages
+                # are needed.
+                await asyncio.sleep(0.05)
+
+    finally:
+        for _ in range(args.workers):
+            await queue.put(None)
+
+        await queue.join()
+
+        # Workers may have produced final results after the target was reached.
+        # The writer deliberately stops at exactly target; drain remaining
+        # result messages so tasks terminate cleanly.
+        for task in worker_tasks:
+            await task
+
+        if not writer_task.done():
+            stop_event.set()
+
+        try:
+            await asyncio.wait_for(writer_task, timeout=10)
+        except asyncio.TimeoutError:
+            writer_task.cancel()
+
+    final_rows, _ = load_existing()
+
+    total_attempts = stats["submitted"]
+    rejection_rate = (
+        stats["rejected"] / max(1, total_attempts) * 100
+    )
+
+    LOG.info("=" * 72)
+    LOG.info("Generation complete.")
+    LOG.info("Final samples: %d/%d", len(final_rows), args.target)
+    LOG.info("Attempts: %d", total_attempts)
+    LOG.info("Rejected: %d", stats["rejected"])
+    LOG.info("Duplicates: %d", stats["duplicates"])
+    LOG.info("Rejection rate: %.1f%%", rejection_rate)
+    LOG.info("Output: %s", OUTPUT_FILE)
+    LOG.info("=" * 72)
+
+    if len(final_rows) < args.target:
+        LOG.warning(
+            "Target was not reached. Re-run the same command; the script resumes "
+            "from the existing JSONL."
+        )
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        LOG.info("Interrupted. Existing accepted samples remain on disk.")
