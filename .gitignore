@@ -10,6 +10,7 @@ build/
 .venv/
 env/
 venv/
+vllm_env/
 
 # ── Model Checkpoints & Large Weights (Do NOT push to GitHub) ────────────────
 checkpoints/
