@@ -1,0 +1,10 @@
+experiment_id,stage,model,condition,data_id,tokens,characters,tokenizer,learning_rate,scheduler,context_length,eval_protocol,status,primary_question,notes
+M0-LUMMA,baseline,Lumma-0.6B,base,,,,native-Lumma,,,,frozen-v1,complete,What Kannada capability exists before adaptation?,
+CPT-100K,pilot,Lumma-0.6B,CPT,10M-subset,100000,,,,,frozen-v1,complete,Does small-scale CPT change Kannada behavior?,
+CPT-10M,scaling,Lumma-0.6B,CPT,10M,,,,2e-5,cosine,1024,frozen-v1,complete,How does CPT affect LM behavior at 10M scale?,
+CPT-26.7M,scaling,Lumma-0.6B,CPT,100M-char-B2,26687774,100001244,native-Lumma,2e-5,cosine,1024,frozen-v1,complete,Does more Kannada CPT improve validation PPL?,
+CPT-100M,scaling,Lumma-0.6B,CPT,100M-char-fresh,~100M,,native-Lumma,2e-5,cosine,1024,frozen-v1,in-progress,How far does the scaling trend continue?,
+LR-1E-5,ablation,Lumma-0.6B,CPT,10M-subset,10000000,,,1e-5,cosine,1024,frozen-v1,planned,Does lower LR preserve behavior better?,
+LR-5E-6,ablation,Lumma-0.6B,CPT,10M-subset,10000000,,,5e-6,cosine,1024,frozen-v1,planned,Does conservative CPT reduce behavioral degradation?,
+LUMMA-INSTRUCT,baseline,Lumma-0.6B-Instruct,instruct,,,,native-Lumma,,,,frozen-v1,planned,Is adaptation better than using an existing instruct checkpoint?,
+CPT-SFT,final,Lumma-0.6B,CPT+SFT,100M-char-fresh+SFT,,,,,frozen-v1,planned,Can SFT recover instruction behavior after CPT?,
