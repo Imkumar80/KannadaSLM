@@ -19,5 +19,10 @@ data/sft/
 # Training logs
 *.log
 
+# Paper-generated results and raw generations
+paper/results/
+paper/raw_generations/
+paper/figures/generated/
+
 # Temporary / scratch
 scratch_test/
