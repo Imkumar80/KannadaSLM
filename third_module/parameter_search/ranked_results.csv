@@ -1,0 +1,13 @@
+config_id,composite_score,eos_rate,finetuned_eos_rate,quality_valid_rate,avg_duration_sec,avg_rtf,avg_rms_energy,temperature,top_p,repetition_penalty,max_new_tokens,description,rank
+C01,100.0,1.0,1.0,1.0,6.66,1.99,0.0306,0.7,0.8,1.1,2048,Anchor: Standard Svara established reference,1
+C03,100.0,1.0,1.0,1.0,5.91,2.1,0.0326,0.9,0.8,1.1,2048,High temperature (creative / expressive),2
+C04,100.0,1.0,1.0,1.0,6.14,2.02,0.0321,0.7,0.9,1.1,2048,Moderate top-p nucleus truncation,3
+C05,100.0,1.0,1.0,1.0,5.8,2.56,0.0388,0.7,0.95,1.1,2048,Wide top-p nucleus truncation (Phase 5 setting),4
+C10,100.0,1.0,1.0,1.0,7.02,2.33,0.0334,0.5,0.9,1.1,2048,Interaction: Low temp + moderate top-p,5
+C08,100.0,1.0,1.0,1.0,6.66,2.34,0.0306,0.7,0.8,1.1,1024,Token horizon: 1024 tokens (~12.5s cap),6
+C09,100.0,1.0,1.0,1.0,6.66,2.65,0.0306,0.7,0.8,1.1,1536,Token horizon: 1536 tokens (~18.7s cap),7
+C12,87.0,1.0,1.0,1.0,9.86,2.34,0.0264,0.7,0.8,1.15,2048,Fine-tuned penalty: 1.15 repetition penalty,8
+C07,87.0,1.0,1.0,1.0,8.23,2.44,0.0316,0.7,0.8,1.2,2048,High repetition penalty,9
+C11,54.5,0.5,0.0,1.0,15.66,2.49,0.0301,0.7,0.9,1.0,2048,Interaction: Moderate top-p + no repetition penalty,10
+C06,50.75,0.5,0.0,0.75,15.59,2.11,0.0204,0.7,0.8,1.0,2048,No repetition penalty,11
+C02,47.0,0.5,0.0,0.5,15.62,2.03,0.0184,0.5,0.8,1.1,2048,Low temperature (conservative / deterministic),12

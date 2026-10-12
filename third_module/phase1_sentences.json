@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "type": "bookish",
+    "pair_id": 1,
+    "text": "ನಾನು ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಎದ್ದು ವ್ಯಾಯಾಮ ಮಾಡುತ್ತೇನೆ ಮತ್ತು ಕಾಲೇಜಿಗೆ ಹೋಗುತ್ತೇನೆ.",
+    "description": "Routine / Daily activity in formal written Kannada"
+  },
+  {
+    "id": 2,
+    "type": "colloquial",
+    "pair_id": 1,
+    "text": "ನಾನು ದಿನಾ ಬೆಳಿಗ್ಗೆ ಎದ್ದು ಎಕ್ಸರ್‌ಸೈಸ್ ಮಾಡ್ತೀನಿ, ಆಮೇಲೆ ಕಾಲೇಜಿಗೆ ಹೋಗ್ತೀನಿ.",
+    "description": "Routine / Daily activity in spoken colloquial Kannada"
+  },
+  {
+    "id": 3,
+    "type": "bookish",
+    "pair_id": 2,
+    "text": "ಇಂದು ರಸ್ತೆಯಲ್ಲಿ ವಾಹನಗಳ ದಟ್ಟಣೆ ಹೆಚ್ಚಾಗಿದ್ದ ಕಾರಣ ನಾನು ಕಚೇರಿಗೆ ತಡವಾಗಿ ತಲುಪಿದೆನು.",
+    "description": "Traffic delay complaint in formal written Kannada"
+  },
+  {
+    "id": 4,
+    "type": "colloquial",
+    "pair_id": 2,
+    "text": "ಇವತ್ತು ರೋಡಲ್ಲಿ ಟ್ರಾಫಿಕ್ ಜಾಸ್ತಿ ಇತ್ತು, ಅದಕ್ಕೇ ಆಫೀಸಿಗೆ ಲೇಟಾಗಿ ಹೋದೆ.",
+    "description": "Traffic delay complaint in spoken colloquial Kannada"
+  },
+  {
+    "id": 5,
+    "type": "bookish",
+    "pair_id": 3,
+    "text": "ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶ ಪ್ರಕಟವಾಗಿದ್ದು, ನಾನು ಉತ್ತಮ ಶ್ರೇಣಿಯಲ್ಲಿ ಉತ್ತೀರ್ಣನಾಗಿದ್ದೇನೆ.",
+    "description": "Exam success in formal written Kannada"
+  },
+  {
+    "id": 6,
+    "type": "colloquial",
+    "pair_id": 3,
+    "text": "ಎಕ್ಸಾಮ್ ರಿಸಲ್ಟ್ ಬಂತು ಕಣೋ, ನಾನು ಒಳ್ಳೆ ಮಾರ್ಕ್ಸ್ ತಗೊಂಡು ಪಾಸ್ ಆದೆ!",
+    "description": "Exam success in spoken colloquial Kannada"
+  },
+  {
+    "id": 7,
+    "type": "bookish",
+    "pair_id": 4,
+    "text": "ನಾವು ಇಂದು ಸಂಜೆ ಉಪಾಹಾರ ಸೇವಿಸಲು ಉಪಾಹಾರ ಗೃಹಕ್ಕೆ ಹೋಗೋಣವೇ?",
+    "description": "Social dinner invitation in formal written Kannada"
+  },
+  {
+    "id": 8,
+    "type": "colloquial",
+    "pair_id": 4,
+    "text": "ಇವತ್ತು ಸಂಜೆ ಏನಾದ್ರೂ ತಿನ್ನೋಕೆ ಹೋಟೆಲ್‌ಗೆ ಹೋಗೋಣ್ವಾ ಬಾ.",
+    "description": "Social dinner invitation in spoken colloquial Kannada"
+  },
+  {
+    "id": 9,
+    "type": "bookish",
+    "pair_id": 5,
+    "text": "ನೀವು ಯಾವುದೇ ಆತಂಕ ಪಡಬೇಕಾಗಿಲ್ಲ, ಈ ಸಮಸ್ಯೆಗೆ ಶೀಘ್ರದಲ್ಲೇ ಪರಿಹಾರ ಸಿಗುತ್ತದೆ.",
+    "description": "Reassurance in formal written Kannada"
+  },
+  {
+    "id": 10,
+    "type": "colloquial",
+    "pair_id": 5,
+    "text": "ನೀವೇನೂ ಟೆನ್ಷನ್ ತಗೋಬೇಡಿ, ಈ ಪ್ರಾಬ್ಲಂ ಬೇಗನೆ ಸಾಲ್ವ್ ಆಗುತ್ತೆ ಬಿಡಿ.",
+    "description": "Reassurance in spoken colloquial Kannada"
+  }
+]

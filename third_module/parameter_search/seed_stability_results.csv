@@ -1,0 +1,37 @@
+sample_id,config_id,model_version,sentence_id,sentence_style,voice,speaker,temperature,top_p,repetition_penalty,max_new_tokens,seed,tokens_generated,audio_tokens_used,natural_eos,duration_sec,latency_sec,rtf,f0_mean,f0_std,rms_mean,internal_pause_ratio,quality_flag,audio_filename,audio_path
+1.0,C01,baseline,sent1,colloquial_routine,kn_female,Kannada (Female),0.7,0.8,1.1,2048.0,42,722.0,721.0,True,8.789,14.29,1.626,205.41,66.71,0.0275,0.153,valid,C01_baseline_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C01_baseline_sent1_kn_female.wav
+2.0,C01,finetuned,sent1,colloquial_routine,kn_female,Kannada (Female),0.7,0.8,1.1,2048.0,42,540.0,539.0,True,6.571,15.871,2.415,230.28,13.54,0.023,0.22,valid,C01_finetuned_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C01_finetuned_sent1_kn_female.wav
+3.0,C01,baseline,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.7,0.8,1.1,2048.0,42,435.0,434.0,True,5.291,7.963,1.505,136.91,20.47,0.0411,0.183,valid,C01_baseline_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C01_baseline_sent2_kn_male.wav
+4.0,C01,finetuned,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.7,0.8,1.1,2048.0,42,491.0,490.0,True,5.973,14.318,2.397,115.91,10.71,0.0306,0.239,valid,C01_finetuned_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C01_finetuned_sent2_kn_male.wav
+9.0,C03,baseline,sent1,colloquial_routine,kn_female,Kannada (Female),0.9,0.8,1.1,2048.0,42,512.0,511.0,True,6.229,9.354,1.502,203.72,66.23,0.0277,0.097,valid,C03_baseline_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C03_baseline_sent1_kn_female.wav
+10.0,C03,finetuned,sent1,colloquial_routine,kn_female,Kannada (Female),0.9,0.8,1.1,2048.0,42,484.0,483.0,True,5.888,14.466,2.457,235.93,14.23,0.0413,0.064,valid,C03_finetuned_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C03_finetuned_sent1_kn_female.wav
+11.0,C03,baseline,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.9,0.8,1.1,2048.0,42,400.0,399.0,True,4.864,9.351,1.923,135.92,18.67,0.0403,0.179,valid,C03_baseline_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C03_baseline_sent2_kn_male.wav
+12.0,C03,finetuned,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.9,0.8,1.1,2048.0,42,547.0,546.0,True,6.656,16.661,2.503,113.61,9.43,0.021,0.437,valid,C03_finetuned_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C03_finetuned_sent2_kn_male.wav
+13.0,C04,baseline,sent1,colloquial_routine,kn_female,Kannada (Female),0.7,0.9,1.1,2048.0,42,526.0,525.0,True,6.4,9.72,1.519,207.93,65.79,0.0253,0.096,valid,C04_baseline_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C04_baseline_sent1_kn_female.wav
+14.0,C04,finetuned,sent1,colloquial_routine,kn_female,Kannada (Female),0.7,0.9,1.1,2048.0,42,617.0,616.0,True,7.509,18.409,2.452,247.89,19.38,0.0397,0.195,valid,C04_finetuned_sent1_kn_female.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C04_finetuned_sent1_kn_female.wav
+15.0,C04,baseline,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.7,0.9,1.1,2048.0,42,421.0,420.0,True,5.12,8.424,1.645,133.56,17.35,0.0408,0.184,valid,C04_baseline_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C04_baseline_sent2_kn_male.wav
+16.0,C04,finetuned,sent2,colloquial_exclamation,kn_male,Kannada (Male),0.7,0.9,1.1,2048.0,42,456.0,455.0,True,5.547,13.702,2.47,112.96,12.58,0.0227,0.244,valid,C04_finetuned_sent2_kn_male.wav,C:\Users\ug-ise\Kannada_SLM\third_module\parameter_search\search_audio\C04_finetuned_sent2_kn_male.wav
+,C01,baseline,sent1,,kn_female,,0.7,0.8,1.1,,123,,,True,8.96,15.276,1.705,,,,,valid,C01_seed123_baseline_sent1_kn_female.wav,
+,C01,finetuned,sent1,,kn_female,,0.7,0.8,1.1,,123,,,True,8.277,22.954,2.773,,,,,near_silent,C01_seed123_finetuned_sent1_kn_female.wav,
+,C01,baseline,sent2,,kn_male,,0.7,0.8,1.1,,123,,,True,5.291,10.454,1.976,,,,,valid,C01_seed123_baseline_sent2_kn_male.wav,
+,C01,finetuned,sent2,,kn_male,,0.7,0.8,1.1,,123,,,True,12.971,37.602,2.899,,,,,near_silent,C01_seed123_finetuned_sent2_kn_male.wav,
+,C01,baseline,sent1,,kn_female,,0.7,0.8,1.1,,2026,,,True,6.571,13.464,2.049,,,,,valid,C01_seed2026_baseline_sent1_kn_female.wav,
+,C01,finetuned,sent1,,kn_female,,0.7,0.8,1.1,,2026,,,False,24.917,71.235,2.859,,,,,valid,C01_seed2026_finetuned_sent1_kn_female.wav,
+,C01,baseline,sent2,,kn_male,,0.7,0.8,1.1,,2026,,,True,5.291,8.968,1.695,,,,,valid,C01_seed2026_baseline_sent2_kn_male.wav,
+,C01,finetuned,sent2,,kn_male,,0.7,0.8,1.1,,2026,,,True,5.632,15.449,2.743,,,,,valid,C01_seed2026_finetuned_sent2_kn_male.wav,
+,C03,baseline,sent1,,kn_female,,0.9,0.8,1.1,,123,,,True,6.912,12.14,1.756,,,,,valid,C03_seed123_baseline_sent1_kn_female.wav,
+,C03,finetuned,sent1,,kn_female,,0.9,0.8,1.1,,123,,,True,5.632,21.688,3.851,,,,,valid,C03_seed123_finetuned_sent1_kn_female.wav,
+,C03,baseline,sent2,,kn_male,,0.9,0.8,1.1,,123,,,True,4.864,10.272,2.112,,,,,valid,C03_seed123_baseline_sent2_kn_male.wav,
+,C03,finetuned,sent2,,kn_male,,0.9,0.8,1.1,,123,,,False,24.917,75.813,3.043,,,,,valid,C03_seed123_finetuned_sent2_kn_male.wav,
+,C03,baseline,sent1,,kn_female,,0.9,0.8,1.1,,2026,,,True,6.485,14.644,2.258,,,,,valid,C03_seed2026_baseline_sent1_kn_female.wav,
+,C03,finetuned,sent1,,kn_female,,0.9,0.8,1.1,,2026,,,True,9.301,30.899,3.322,,,,,valid,C03_seed2026_finetuned_sent1_kn_female.wav,
+,C03,baseline,sent2,,kn_male,,0.9,0.8,1.1,,2026,,,True,5.376,9.222,1.715,,,,,valid,C03_seed2026_baseline_sent2_kn_male.wav,
+,C03,finetuned,sent2,,kn_male,,0.9,0.8,1.1,,2026,,,True,4.523,12.552,2.775,,,,,valid,C03_seed2026_finetuned_sent2_kn_male.wav,
+,C04,baseline,sent1,,kn_female,,0.7,0.9,1.1,,123,,,True,6.656,11.761,1.767,,,,,valid,C04_seed123_baseline_sent1_kn_female.wav,
+,C04,finetuned,sent1,,kn_female,,0.7,0.9,1.1,,123,,,True,6.485,18.008,2.777,,,,,valid,C04_seed123_finetuned_sent1_kn_female.wav,
+,C04,baseline,sent2,,kn_male,,0.7,0.9,1.1,,123,,,True,4.949,8.223,1.662,,,,,valid,C04_seed123_baseline_sent2_kn_male.wav,
+,C04,finetuned,sent2,,kn_male,,0.7,0.9,1.1,,123,,,True,12.629,37.793,2.993,,,,,valid,C04_seed123_finetuned_sent2_kn_male.wav,
+,C04,baseline,sent1,,kn_female,,0.7,0.9,1.1,,2026,,,True,8.704,16.796,1.93,,,,,valid,C04_seed2026_baseline_sent1_kn_female.wav,
+,C04,finetuned,sent1,,kn_female,,0.7,0.9,1.1,,2026,,,True,9.301,29.034,3.122,,,,,valid,C04_seed2026_finetuned_sent1_kn_female.wav,
+,C04,baseline,sent2,,kn_male,,0.7,0.9,1.1,,2026,,,True,5.035,10.708,2.127,,,,,valid,C04_seed2026_baseline_sent2_kn_male.wav,
+,C04,finetuned,sent2,,kn_male,,0.7,0.9,1.1,,2026,,,True,5.291,16.917,3.197,,,,,valid,C04_seed2026_finetuned_sent2_kn_male.wav,

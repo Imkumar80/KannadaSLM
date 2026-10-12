@@ -1,0 +1,12 @@
+{
+  "global_step": 152,
+  "train_loss": 4.4207,
+  "pilot_mode": false,
+  "epochs": 4,
+  "learning_rate": 0.0001,
+  "batch_size": 8,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "train_samples": 300,
+  "val_samples": 50
+}

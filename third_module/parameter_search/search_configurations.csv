@@ -1,0 +1,13 @@
+config_id,temperature,top_p,repetition_penalty,max_new_tokens,seed,description
+C01,0.7,0.80,1.1,2048,42,Anchor: Standard Svara established reference
+C02,0.5,0.80,1.1,2048,42,Low temperature (conservative / deterministic)
+C03,0.9,0.80,1.1,2048,42,High temperature (creative / expressive)
+C04,0.7,0.90,1.1,2048,42,Moderate top-p nucleus truncation
+C05,0.7,0.95,1.1,2048,42,Wide top-p nucleus truncation (Phase 5 setting)
+C06,0.7,0.80,1.0,2048,42,No repetition penalty
+C07,0.7,0.80,1.2,2048,42,High repetition penalty
+C08,0.7,0.80,1.1,1024,42,Token horizon: 1024 tokens (~12.5s cap)
+C09,0.7,0.80,1.1,1536,42,Token horizon: 1536 tokens (~18.7s cap)
+C10,0.5,0.90,1.1,2048,42,Interaction: Low temp + moderate top-p
+C11,0.7,0.90,1.0,2048,42,Interaction: Moderate top-p + no repetition penalty
+C12,0.7,0.80,1.15,2048,42,Fine-tuned penalty: 1.15 repetition penalty

@@ -1,0 +1,39 @@
+# ==============================================================================
+# Git Ignore Rules for third_module (Kannada Svara-TTS Fine-Tuning)
+# ==============================================================================
+
+# ── 1. Base Model & Large External Downloads (12.6 GB) ────────────────────────
+model/
+**/model/
+
+# ── 2. Intermediate & Pilot Checkpoints (Contains >100MB optimizer.pt) ────────
+lora_checkpoint/
+pilot_lora_checkpoint/
+svara_kannada_lora/checkpoint-*/
+**/checkpoint-*/
+*.pt
+*.bin
+
+# ── 3. Bulk & Raw Intermediate Audio (>100 MB total) ─────────────────────────
+audio/
+phase1_audio/
+eval_output/*.wav
+parameter_search/search_audio/
+parameter_search/seed_stability_audio/
+test_output.wav
+
+# ── 4. Python Caches & Temp Files ─────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+
+# ── 5. Showcase & Working Deliverables (Explicitly Whitelist) ──────────────────
+# Allow JSONL dataset manifests and preprocessed data
+!*.jsonl
+
+# Allow final LoRA fine-tuned adapter model (70 MB - under GitHub 100MB hard limit)
+!svara_kannada_lora/adapter_model.safetensors
+
+# Allow curated showcase audio for manual listening pack & sanity check (<5 MB)
+!parameter_search/listening_pack/*.wav
+!quick_sanity_audio/*.wav
