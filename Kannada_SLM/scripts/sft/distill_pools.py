@@ -6,12 +6,12 @@ Why pools: a closed-book "ask a teacher about Karnataka trivia" bank gives fluen
 but unreliable facts. This script instead builds data from pools where answers are
 either independent of the teacher's memory or can be checked programmatically.
 
-Pools (default share of --target):
-    behavior   40%  rewriting, letters/messages, advice, simple explanations, small talk, translation
-    grounded   25%  answer / summarize from a passage placed IN the user turn (needs --passages-file)
-    multiturn  15%  name / preference / correction recall, "make it shorter" follow-ups
-    codemixed  15%  Kannada + English technical words, code explanation
-    facts       5%  tiny set of questions with known keywords the answer MUST contain
+Stage-specific pool shares (see docs/SFT_DISTILLATION_ROLLOUT.md):
+    3K pilot:  behavior 45%, grounded 20%, multiturn 20%, codemixed 10%, facts 5%
+    10K scale: behavior 40%, grounded 25%, multiturn 20%, codemixed 10%, facts 5%
+    30K full:  behavior 35%, grounded 25%, multiturn 20%, codemixed 15%, facts 5%
+    Each pool has an independent quota. Missing pool capacity is reported rather than
+    silently reallocating its quota to other pools.
 
 Commands:
     passages   build passages.jsonl from Kannada Wikipedia (title is prepended so the subject is named)
@@ -62,6 +62,34 @@ LOG = logging.getLogger("distill_pools")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_DIR = PROJECT_ROOT / "data" / "sft_pools"
+
+# Pool quotas are stage-specific. Keep these ratios in sync with
+# docs/SFT_DISTILLATION_ROLLOUT.md.
+STAGE_CONFIG = {
+    "3k": {
+        "target": 3000,
+        "weights": {"behavior": 0.45, "grounded": 0.20, "multiturn": 0.20, "codemixed": 0.10, "facts": 0.05},
+    },
+    "10k": {
+        "target": 10000,
+        "weights": {"behavior": 0.40, "grounded": 0.25, "multiturn": 0.20, "codemixed": 0.10, "facts": 0.05},
+    },
+    "30k": {
+        "target": 30000,
+        "weights": {"behavior": 0.35, "grounded": 0.25, "multiturn": 0.20, "codemixed": 0.15, "facts": 0.05},
+    },
+}
+
+
+def allocate_quotas(target: int, weights: Dict[str, float]) -> Dict[str, int]:
+    """Largest-remainder allocation: quotas sum to target exactly."""
+    raw = {pool: target * weight for pool, weight in weights.items()}
+    quotas = {pool: int(value) for pool, value in raw.items()}
+    remaining = target - sum(quotas.values())
+    order = sorted(weights, key=lambda pool: raw[pool] - quotas[pool], reverse=True)
+    for pool in order[:remaining]:
+        quotas[pool] += 1
+    return quotas
 
 # --------------------------------------------------------------------------------------
 # Text utilities
@@ -329,7 +357,11 @@ QGEN_SYS = """ಕೊಟ್ಟಿರುವ ಪಠ್ಯದಿಂದ ಉತ್ತ�
 EXPAND_SYS = "ನೀವು ಕನ್ನಡ AI ಸಹಾಯಕರಿಗೆ ಬಳಕೆದಾರರು ಕಳುಹಿಸಬಹುದಾದ ನೈಜ ಸಂದೇಶಗಳನ್ನು ಬರೆಯುವ ಸಹಾಯಕ."
 EXPAND_USER = ("ಒಬ್ಬ ಬಳಕೆದಾರ ಕನ್ನಡ AI ಸಹಾಯಕರಿಗೆ '{topic}' ವಿಷಯದ ಬಗ್ಗೆ ಕಳುಹಿಸಬಹುದಾದ {k} ವಿಭಿನ್ನ ಸಂದೇಶಗಳನ್ನು ಬರೆಯಿರಿ. "
                "ಪ್ರತಿಯೊಂದೂ ಬೇರೆ ಬೇರೆ ಶೈಲಿಯಲ್ಲಿರಲಿ (ಪ್ರಶ್ನೆ, ವಿನಂತಿ, ಸಮಸ್ಯೆಯ ವಿವರಣೆ). ಪ್ರತಿ ಸಂದೇಶ ಪ್ರತ್ಯೇಕ ಸಾಲಿನಲ್ಲಿರಲಿ, "
-               "ಸಂಖ್ಯೆ ಹಾಕಬೇಡಿ. ಸಂದೇಶಗಳನ್ನು ಮಾತ್ರ ಔಟ್ಪುಟ್ ಮಾಡಿ.{extra}")
+               "ಸಂಖ್ಯೆ ಹಾಕಬೇಡಿ. ಸಂದೇಶಗಳನ್ನು ಮಾತ್ರ ಔಟ್‌ಪುಟ್ ಮಾಡಿ.{extra}")
+EXPAND_MULTITURN_USER = ("'{topic}' ವಿಷಯದ ಬಗ್ಗೆ {k} ವಿಭಿನ್ನ, ನೈಜ ಕನ್ನಡ ಸಂಭಾಷಣೆಗಳ user-turn sequence ರಚಿಸಿ. "
+                         "ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ JSON string array ಮಾತ್ರ ಇರಲಿ; ಪ್ರತಿ array ಯಲ್ಲಿ 2 ರಿಂದ 4 user turns ಇರಲಿ. "
+                         "ಪ್ರತಿ turn ಪ್ರತ್ಯೇಕ user ಸಂದೇಶವಾಗಿರಲಿ, assistant ಉತ್ತರಗಳನ್ನು ಸೇರಿಸಬೇಡಿ. "
+                         "ಮುಂದಿನ turn ಹಿಂದಿನ turn/response ಗೆ ಸಹಜವಾಗಿ ಅನುಸರಿಸಲಿ. Markdown fences, numbering ಬೇಡ.{extra}")
 EXPAND_CODEMIX = (" ಕನ್ನಡದ ಜೊತೆ ಇಂಗ್ಲಿಷ್ ತಾಂತ್ರಿಕ ಪದಗಳನ್ನು ಸ್ವಾಭಾವಿಕವಾಗಿ ಮಿಶ್ರ ಮಾಡಿ "
                   "(ಉದಾ: 'ನನ್ನ laptop slow ಆಗಿದೆ').")
 DANGLING = ["ಈ ವ್ಯಕ್ತಿ", "ಈ ವ್ಯಕ್ತ", "ಅವನು", "ಅವಳು", "ಈತ", "ಆತ", "ಇವರು"]
@@ -454,11 +486,36 @@ class EvalSet:
 # --------------------------------------------------------------------------------------
 # Bank construction
 # --------------------------------------------------------------------------------------
+MULTITURN_TOPICS = [
+    "ನನ್ನ ಹೆಸರು, ಊರು ಮತ್ತು ಇಷ್ಟಗಳನ್ನು ನೆನಪಿಡುವುದು",
+    "ಬಳಕೆದಾರರು ಮೊದಲು ಹೇಳಿದ ಮಾಹಿತಿಯನ್ನು ತಿದ್ದುವುದು",
+    "ಮೊದಲ ಉತ್ತರವನ್ನು ಇನ್ನೂ ಚಿಕ್ಕದಾಗಿಸಲು ಕೇಳುವುದು",
+    "ಹಿಂದಿನ ಉತ್ತರದ ಒಂದು ಅಂಶದ ಬಗ್ಗೆ ಮುಂದುವರಿದು ಕೇಳುವುದು",
+    "ತಪ್ಪಾಗಿ ಅರ್ಥ ಮಾಡಿಕೊಂಡಾಗ ಸಹಾಯಕನನ್ನು ಸರಿಪಡಿಸುವುದು",
+    "ಯೋಜನೆ ರೂಪಿಸಿ ನಂತರ ಒಂದು ವಿವರ ಬದಲಿಸುವುದು",
+    "ವೈಯಕ್ತಿಕ ಆಯ್ಕೆಯನ್ನು ಹೇಳಿ ನಂತರ ಅದನ್ನು ನೆನಪಿದೆಯೇ ಎಂದು ಕೇಳುವುದು",
+    "ಸಲಹೆ ಕೇಳಿ ನಂತರ ಇನ್ನೊಂದು ಆಯ್ಕೆಯೊಂದಿಗೆ ಹೋಲಿಕೆ ಮಾಡುವುದು",
+    "ಒಂದು ಉತ್ತರವನ್ನು ಹೆಚ್ಚು ಸರಳವಾಗಿ ವಿವರಿಸಲು ಕೇಳುವುದು",
+    "ಹಿಂದಿನ ಸಂದೇಶದ ಆಧಾರದಲ್ಲಿ ಮುಂದಿನ ಹಂತ ಕೇಳುವುದು",
+    "ಸ್ನೇಹಪೂರ್ಣ ಮಾತುಕತೆಯಲ್ಲಿ ವಿಷಯವನ್ನು ಕ್ರಮೇಣ ಸ್ಪಷ್ಟಪಡಿಸುವುದು",
+    "ಒಂದು ಕೆಲಸಕ್ಕೆ ಆದ್ಯತೆಗಳನ್ನು ಹೇಳಿ ನಂತರ ಬದಲಾಯಿಸುವುದು",
+]
+
 EXPAND_SPECS = [  # (kind, pool, topics, extra instruction)
+    ("rewrite", "behavior", REWRITE_SENTENCES,
+     "ಪ್ರತಿ prompt ಒಂದು ಸ್ಪಷ್ಟ rewrite, tone-change, grammar-check ಅಥವಾ paraphrase ವಿನಂತಿಯಾಗಿರಲಿ. ವಿಷಯದಲ್ಲಿರುವ ವಾಕ್ಯವನ್ನು ಬಳಸಿ."),
     ("advice", "behavior", ADVICE_TOPICS, ""),
     ("letter", "behavior", LETTER_SITUATIONS, ""),
+    ("explain", "behavior", EXPLAIN_CONCEPTS,
+     "ಪ್ರತಿ prompt ಈ ವಿಷಯವನ್ನು ಸರಳ ಕನ್ನಡದಲ್ಲಿ ವಿವರಿಸಲು ಕೇಳಲಿ; ವಿಷಯದ ಹೆಸರನ್ನು prompt ನಲ್ಲಿ ಸ್ಪಷ್ಟವಾಗಿ ಸೇರಿಸಿ."),
     ("smalltalk", "behavior", SMALLTALK_EXPAND_TOPICS, ""),
-    ("codemixed", "codemixed", TECH_TERMS, EXPAND_CODEMIX),
+    ("translate", "behavior", TRANSLATE_EN,
+     "English sentence ಅನ್ನು prompt ನಲ್ಲಿ ಉಳಿಸಿ, ಅದನ್ನು ಕನ್ನಡಕ್ಕೆ ಅನುವಾದಿಸಲು ಕೇಳಿ. English text ಈ task ಗೆ ಉದ್ದೇಶಿತವಾಗಿದೆ."),
+    ("codemixed", "codemixed", TECH_TERMS + TECH_SITUATIONS, EXPAND_CODEMIX),
+    ("code", "codemixed", ["Python for loops", "Python exceptions", "SQL joins", "SQL filtering", "JavaScript arrays", "JavaScript promises", "Git merge conflicts", "Docker containers", "REST API requests", "JSON parsing", "pandas data frames", "HTTP status codes"],
+     "ಪ್ರತಿ prompt code snippet ಅಥವಾ error message ಬಗ್ಗೆ ಕೇಳುವ ನೈಸರ್ಗಿಕ code-mixed ಪ್ರಶ್ನೆಯಾಗಿರಲಿ. Prompt ಒಂದೇ ಸಾಲಿನಲ್ಲಿ ಇರಲಿ; code ಅನ್ನು inline ಆಗಿ ಮಾತ್ರ ಸೇರಿಸಿ."),
+    ("mt_followup", "multiturn", MULTITURN_TOPICS,
+     "ಪ್ರತಿ ಸಾಲು JSON string array ಆಗಿರಲಿ: 2–4 user turns. ಎಲ್ಲ turns ಕನ್ನಡದಲ್ಲಿರಲಿ. ನಂತರದ turn ಹಿಂದಿನ ಸಂಭಾಷಣೆಯನ್ನು ಅವಲಂಬಿಸಿರಲಿ. Assistant ಉತ್ತರಗಳನ್ನು ಸೇರಿಸಬೇಡಿ."),
 ]
 
 
@@ -532,9 +589,19 @@ def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Tas
     for pid, text in load_passages(args.passages_file):
         kind, instr = rng.choice(GROUNDED_INSTRUCTIONS)
         if instr is None:
-            pools["grounded"].append(mk("grounded", "grounded_qa", [], f"g:{pid}", passage=text, gen_question=True))
+            pools["grounded"].append(mk("grounded", "grounded_qa", [], f"passage:{pid}", passage=text, gen_question=True))
         else:
-            pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"g:{pid}", passage=text))
+            pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"passage:{pid}", passage=text))
+
+        # Passage-backed factual extraction scales the facts pool without inventing
+        # answer keys. The passage is included in the user turn and checked by
+        # grounding_score() plus numeric consistency in validate_turn().
+        title = text.splitlines()[0].strip() if text.splitlines() else "ಈ ವಿಷಯ"
+        pools["facts"].append(mk(
+            "facts", "grounded_qa",
+            [f"ಪಠ್ಯ:\n{text}\n\nಕೊಟ್ಟಿರುವ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಆಧರಿಸಿ {title} ಕುರಿತು ಒಂದು ಮುಖ್ಯ ಸಂಗತಿಯನ್ನು ಚಿಕ್ಕದಾಗಿ ತಿಳಿಸಿ."],
+            f"passage:{pid}", passage=text
+        ))
 
     # teacher-expanded prompts
     exp_path = Path(args.out_dir) / "expanded_prompts.jsonl"
@@ -543,7 +610,15 @@ def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Tas
             if not line.strip():
                 continue
             d = json.loads(line)
-            pools[d["pool"]].append(mk(d["pool"], d["kind"], [d["prompt"]], f"{d['kind']}:{d['topic']}"))
+            pool, kind = d.get("pool"), d.get("kind")
+            if pool not in pools or not isinstance(kind, str) or (kind not in KIND_CFG and not kind.startswith("mt_")):
+                LOG.warning("Skipping expanded prompt with unknown pool/kind: %s/%s", pool, kind)
+                continue
+            raw_turns = d.get("turns") if isinstance(d.get("turns"), list) else [d.get("prompt", "")]
+            turns = [clean(t) for t in raw_turns if isinstance(t, str) and clean(t)]
+            if not turns:
+                continue
+            pools[pool].append(mk(pool, kind, turns, f"{kind}:{d.get('topic', 'expanded')}"))
 
     # dedupe by first turn, eval-filter single-turn pools
     dropped = Counter()
@@ -641,7 +716,7 @@ class Teacher:
 
 
 def system_for(task: Task) -> str:
-    key = "grounded" if task.pool == "grounded" else ("codemixed" if task.pool == "codemixed" else task.kind)
+    key = "grounded" if task.pool == "grounded" or task.passage else ("codemixed" if task.pool == "codemixed" else task.kind)
     return SYS_BASE + SYS_ADD.get(key, "")
 
 
@@ -725,12 +800,17 @@ def load_jsonl(path: Path) -> List[dict]:
     if not path.exists():
         return []
     rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
+    malformed = 0
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as exc:
+            malformed += 1
+            LOG.warning("Malformed JSONL in %s:%d (%s)", path, line_no, exc.msg)
+    if malformed:
+        LOG.warning("Skipped %d malformed JSONL row(s) from %s", malformed, path)
     return rows
 
 
@@ -739,6 +819,9 @@ async def cmd_generate(args) -> None:
     if args.smoke_test:
         out_dir = out_dir / "smoke"
         args.target = args.smoke_n
+    elif args.target is None:
+        args.target = STAGE_CONFIG[args.stage]["target"]
+    weights = STAGE_CONFIG[args.stage]["weights"]
     out_dir.mkdir(parents=True, exist_ok=True)
     args.out_dir_main = str(Path(args.out_dir))
     rng = random.Random(args.seed)
@@ -749,26 +832,41 @@ async def cmd_generate(args) -> None:
 
     raw_path, rej_path = out_dir / "raw.jsonl", out_dir / "rejected.jsonl"
     raw_rows = load_jsonl(raw_path)
-    done_ids = {r["meta"]["task_id"] for r in raw_rows}
+    done_ids = {
+        r["meta"]["task_id"] for r in raw_rows
+        if isinstance(r, dict) and isinstance(r.get("meta"), dict)
+        and isinstance(r["meta"].get("task_id"), str)
+    }
     if not args.retry_rejected:
-        done_ids |= {r["task_id"] for r in load_jsonl(rej_path)}
-    done: Counter = Counter(r["meta"]["pool"] for r in raw_rows)
+        done_ids |= {
+            r["task_id"] for r in load_jsonl(rej_path)
+            if isinstance(r, dict) and isinstance(r.get("task_id"), str)
+        }
+    done: Counter = Counter(
+        r["meta"]["pool"] for r in raw_rows
+        if isinstance(r, dict) and isinstance(r.get("meta"), dict)
+        and isinstance(r["meta"].get("pool"), str)
+    )
 
     for pool in pools:
         pools[pool] = [t for t in pools[pool] if t.tid() not in done_ids]
 
-    weights = {"behavior": 0.40, "grounded": 0.25, "multiturn": 0.15, "codemixed": 0.15, "facts": 0.05}
-    avail = {p: w for p, w in weights.items() if pools[p] or done[p]}
-    total_w = sum(avail.values())
+    desired = allocate_quotas(args.target, weights)
+    bank_capacity = {p: done[p] + len(pools[p]) for p in pools}
     quota = {}
-    for p, w in avail.items():
-        want = round(args.target * w / total_w)
-        cap = done[p] + len(pools[p])
+    for p, want in desired.items():
+        cap = bank_capacity[p]
         quota[p] = min(want, cap)
         if cap < want:
-            LOG.warning("Pool %-9s wants %d rows but the bank only supports %d (run `expand`, add topics, or add passages)", p, want, cap)
+            LOG.warning(
+                "Pool %-9s needs %d total rows but the current bank supports %d. "
+                "Expand this pool or add passages; its quota will NOT be reassigned.",
+                p, want, cap,
+            )
+    LOG.info("Stage: %s | target: %d", args.stage, args.target)
     LOG.info("Bank (remaining tasks): %s", {p: len(t) for p, t in pools.items()})
-    LOG.info("Quotas: %s | already accepted: %s", quota, dict(done))
+    LOG.info("Desired quotas: %s", desired)
+    LOG.info("Available quotas: %s | already accepted: %s", quota, dict(done))
 
     sched = Scheduler(pools, quota, done)
     rejects: List[dict] = []
@@ -838,7 +936,26 @@ async def cmd_generate(args) -> None:
     LOG.info("Task outcomes: %s", dict(outcome))
     LOG.info("Final-rejection reasons: %s", dict(reasons))
     LOG.info("Per-attempt retry/error counters: %s", dict(teacher.stats))
-    LOG.info("Files: %s | %s", raw_path, rej_path)
+    shortfalls = {p: max(0, desired.get(p, 0) - done[p]) for p in desired}
+    generation_report = {
+        "stage": args.stage,
+        "target": args.target,
+        "desired_pool_quotas": desired,
+        "accepted_by_pool_total": dict(done),
+        "pool_shortfalls": shortfalls,
+        "target_pool_quotas_met": not any(shortfalls.values()),
+        "accepted_this_run": written,
+        "rejected_this_run": dict(outcome),
+        "rejection_reasons": dict(reasons),
+        "available_bank_capacity_total": bank_capacity,
+        "remaining_unscheduled_tasks": {p: len(q) for p, q in pools.items()},
+        "teacher_model": model,
+    }
+    (out_dir / "generation_report.json").write_text(
+        json.dumps(generation_report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    LOG.info("Generation report: %s", json.dumps(generation_report, ensure_ascii=False))
+    LOG.info("Files: %s | %s | %s", raw_path, rej_path, out_dir / "generation_report.json")
 
 
 # --------------------------------------------------------------------------------------
@@ -849,7 +966,14 @@ async def cmd_expand(args) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "expanded_prompts.jsonl"
     existing = load_jsonl(path)
-    seen = {norm(r["prompt"]) for r in existing}
+    seen = set()
+    for row in existing:
+        if not isinstance(row, dict):
+            continue
+        if isinstance(row.get("turns"), list):
+            seen.add("||".join(norm(str(t)) for t in row["turns"]))
+        elif isinstance(row.get("prompt"), str):
+            seen.add(norm(row["prompt"]))
     topics_extra = json.loads(Path(args.topics_file).read_text(encoding="utf-8")) if args.topics_file else {}
     evalset = EvalSet.load(args.eval_file)
     added = Counter()
@@ -861,18 +985,44 @@ async def cmd_expand(args) -> None:
         fout = open(path, "a", encoding="utf-8")
 
         async def one(kind: str, pool: str, topic: str, extra: str) -> None:
+            prompt_template = EXPAND_MULTITURN_USER if kind.startswith("mt_") else EXPAND_USER
             async with sem:
-                out, _ = await teacher.chat([{"role": "system", "content": EXPAND_SYS},
-                                             {"role": "user", "content": EXPAND_USER.format(topic=topic, k=args.k, extra=extra)}],
-                                            0.8, 900)
+                out, _ = await teacher.chat(
+                    [{"role": "system", "content": EXPAND_SYS},
+                     {"role": "user", "content": prompt_template.format(topic=topic, k=args.k, extra=extra)}],
+                    0.8, 1800 if kind.startswith("mt_") else 1200
+                )
             if not out:
                 return
             for line in clean(out).splitlines():
+                if kind.startswith("mt_"):
+                    candidate = re.sub(r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*", "", line.strip())
+                    try:
+                        turns = json.loads(candidate)
+                    except json.JSONDecodeError:
+                        continue
+                    if not isinstance(turns, list) or not (2 <= len(turns) <= 4) or not all(isinstance(t, str) for t in turns):
+                        continue
+                    turns = [clean(t) for t in turns]
+                    if any(not t or not (3 <= len(t.split()) <= 45) or kn_letters(t) < 6 for t in turns):
+                        continue
+                    if any(LATIN_WORD.search(t) for t in turns):
+                        continue
+                    key = "||".join(norm(t) for t in turns)
+                    if key in seen or evalset.near(turns[0]):
+                        continue
+                    seen.add(key)
+                    fout.write(json.dumps({"kind": kind, "pool": pool, "topic": topic, "turns": turns, "prompt": turns[0]}, ensure_ascii=False) + "\n")
+                    fout.flush()
+                    added[kind] += 1
+                    continue
+
                 p = re.sub(r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*", "", line).strip().strip('"“”')
                 words = len(p.split())
                 if not (3 <= words <= 45) or kn_letters(p) < 6:
                     continue
-                if pool != "codemixed" and LATIN_WORD.search(p):
+                # English is part of the task, not leakage, for translation/code prompts.
+                if kind not in {"codemixed", "translate", "code"} and LATIN_WORD.search(p):
                     continue
                 if any(d in p for d in DANGLING) or norm(p) in seen or evalset.near(p):
                     continue
@@ -933,18 +1083,34 @@ def cmd_finalize(args) -> None:
     out_dir = Path(args.out_dir)
     rows = load_jsonl(out_dir / "raw.jsonl")
     seen_u: Set[str] = set()
-    seen_a: Set[str] = set()
+    seen_a: Set[Tuple[str, str]] = set()
     kept, dropped = [], Counter()
     for r in rows:
-        msgs, pool = r["messages"], r["meta"]["pool"]
+        if not isinstance(r, dict) or not isinstance(r.get("messages"), list) or not isinstance(r.get("meta"), dict):
+            dropped["invalid_record_schema"] += 1
+            continue
+        msgs, pool = r["messages"], r["meta"].get("pool")
+        if not isinstance(pool, str) or not isinstance(r["meta"].get("base_id"), str) or not r["meta"]["base_id"]:
+            dropped["missing_pool_or_base_id"] += 1
+            continue
+        if not msgs or any(not isinstance(m, dict) or m.get("role") not in {"user", "assistant", "system"} or not isinstance(m.get("content"), str) for m in msgs):
+            dropped["invalid_message_schema"] += 1
+            continue
+        if msgs[-1].get("role") != "assistant":
+            dropped["last_message_not_assistant"] += 1
+            continue
         ukey = "||".join(norm(m["content"]) for m in msgs if m["role"] == "user")
+        if not ukey:
+            dropped["missing_user_turn"] += 1
+            continue
         if ukey in seen_u:
             dropped["duplicate_prompt"] += 1
             continue
         if pool in ("behavior", "codemixed", "grounded"):
-            akey = " ".join(norm(msgs[-1]["content"]).split()[:12])
+            kind = str(r["meta"].get("kind", "unknown"))
+            akey = (pool + ":" + kind, " ".join(norm(msgs[-1]["content"]).split()[:12]))
             if akey in seen_a:
-                dropped["duplicate_answer_start"] += 1
+                dropped["duplicate_answer_start_within_task"] += 1
                 continue
             seen_a.add(akey)
         seen_u.add(ukey)
@@ -962,7 +1128,9 @@ def cmd_finalize(args) -> None:
     wl = [len(r["messages"][-1]["content"].split()) for r in kept]
     report = {"raw_rows": len(rows), "kept": len(kept), "dropped": dict(dropped), "train": len(train), "val": len(val),
               "by_pool": dict(per_pool), "by_kind": dict(per_kind),
-              "answer_words_mean": round(sum(wl) / max(len(wl), 1), 1) if wl else 0}
+              "answer_words_mean": round(sum(wl) / max(len(wl), 1), 1) if wl else 0,
+              "train_val_split_grouped_by": "meta.base_id",
+              "note": "Inspect pool/task counts and manually review Kannada quality before training."}
     (out_dir / "dataset_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     LOG.info("Finalized: %s", json.dumps(report, ensure_ascii=False))
     LOG.info("Point train_sft.py --data-dir at %s (it loads train_*.jsonl / val_*.jsonl). "
@@ -986,7 +1154,10 @@ def main() -> None:
 
     g = sub.add_parser("generate")
     common(g)
-    g.add_argument("--target", type=int, default=3000)
+    g.add_argument("--stage", choices=sorted(STAGE_CONFIG), default="3k",
+                   help="3k pilot, 10k controlled expansion, or 30k full run; also selects pool proportions")
+    g.add_argument("--target", type=int, default=None,
+                   help="override the stage target (pool proportions still come from --stage)")
     g.add_argument("--passages-file", default=None)
     g.add_argument("--retries", type=int, default=1, help="extra samples per turn on validation failure")
     g.add_argument("--retry-rejected", action="store_true")

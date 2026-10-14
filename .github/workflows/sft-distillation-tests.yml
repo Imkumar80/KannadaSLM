@@ -1,0 +1,31 @@
+name: SFT distillation tests
+
+on:
+  push:
+    paths:
+      - "Kannada_SLM/scripts/sft/distill_pools.py"
+      - "Kannada_SLM/tests/test_distill_pools.py"
+      - "Kannada_SLM/configs/sft_topic_expansion.json"
+      - ".github/workflows/sft-distillation-tests.yml"
+  pull_request:
+    paths:
+      - "Kannada_SLM/scripts/sft/distill_pools.py"
+      - "Kannada_SLM/tests/test_distill_pools.py"
+      - "Kannada_SLM/configs/sft_topic_expansion.json"
+      - ".github/workflows/sft-distillation-tests.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Kannada_SLM
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime dependency
+        run: python -m pip install --upgrade pip aiohttp
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
