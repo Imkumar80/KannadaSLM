@@ -448,11 +448,21 @@ class EvalSet:
                 if isinstance(o, str):
                     return [o]
                 if isinstance(o, dict):
+                    # Structured evaluation suites keep prompts under "cases".
+                    # Prefer these prompt fields and ignore metadata/rubrics.
+                    if isinstance(o.get("cases"), list):
+                        return [s for case in o["cases"] for s in pick(case)]
                     for k in ("prompt", "user", "question", "input", "text"):
                         if isinstance(o.get(k), str):
                             return [o[k]]
                     if isinstance(o.get("messages"), list) and o["messages"]:
-                        return [m.get("content", "") for m in o["messages"] if m.get("role") == "user"]
+                        return [
+                            m.get("content", "")
+                            for m in o["messages"]
+                            if isinstance(m, dict)
+                            and m.get("role") == "user"
+                            and isinstance(m.get("content"), str)
+                        ]
                     return [v for v in (pick(x) for x in o.values() if isinstance(x, (list, dict))) for v in v]
                 if isinstance(o, list):
                     return [s for x in o for s in pick(x)]

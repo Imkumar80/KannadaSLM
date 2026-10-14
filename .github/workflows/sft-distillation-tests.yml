@@ -6,12 +6,14 @@ on:
       - "Kannada_SLM/scripts/sft/distill_pools.py"
       - "Kannada_SLM/tests/test_distill_pools.py"
       - "Kannada_SLM/configs/sft_topic_expansion.json"
+      - "Kannada_SLM/evaluations/sft_eval_v1.json"
       - ".github/workflows/sft-distillation-tests.yml"
   pull_request:
     paths:
       - "Kannada_SLM/scripts/sft/distill_pools.py"
       - "Kannada_SLM/tests/test_distill_pools.py"
       - "Kannada_SLM/configs/sft_topic_expansion.json"
+      - "Kannada_SLM/evaluations/sft_eval_v1.json"
       - ".github/workflows/sft-distillation-tests.yml"
 
 jobs:
