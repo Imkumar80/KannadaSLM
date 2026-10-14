@@ -6,12 +6,12 @@ Why pools: a closed-book "ask a teacher about Karnataka trivia" bank gives fluen
 but unreliable facts. This script instead builds data from pools where answers are
 either independent of the teacher's memory or can be checked programmatically.
 
-Pools (default share of --target):
-    behavior   40%  rewriting, letters/messages, advice, simple explanations, small talk, translation
-    grounded   25%  answer / summarize from a passage placed IN the user turn (needs --passages-file)
-    multiturn  15%  name / preference / correction recall, "make it shorter" follow-ups
-    codemixed  15%  Kannada + English technical words, code explanation
-    facts       5%  tiny set of questions with known keywords the answer MUST contain
+Stage-specific pool shares (see docs/SFT_DISTILLATION_ROLLOUT.md):
+    3K pilot:  behavior 45%, grounded 20%, multiturn 20%, codemixed 10%, facts 5%
+    10K scale: behavior 40%, grounded 25%, multiturn 20%, codemixed 10%, facts 5%
+    30K full:  behavior 35%, grounded 25%, multiturn 20%, codemixed 15%, facts 5%
+    Each pool has an independent quota. Missing pool capacity is reported rather than
+    silently reallocating its quota to other pools.
 
 Commands:
     passages   build passages.jsonl from Kannada Wikipedia (title is prepended so the subject is named)
@@ -62,6 +62,34 @@ LOG = logging.getLogger("distill_pools")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_DIR = PROJECT_ROOT / "data" / "sft_pools"
+
+# Pool quotas are stage-specific. Keep these ratios in sync with
+# docs/SFT_DISTILLATION_ROLLOUT.md.
+STAGE_CONFIG = {
+    "3k": {
+        "target": 3000,
+        "weights": {"behavior": 0.45, "grounded": 0.20, "multiturn": 0.20, "codemixed": 0.10, "facts": 0.05},
+    },
+    "10k": {
+        "target": 10000,
+        "weights": {"behavior": 0.40, "grounded": 0.25, "multiturn": 0.20, "codemixed": 0.10, "facts": 0.05},
+    },
+    "30k": {
+        "target": 30000,
+        "weights": {"behavior": 0.35, "grounded": 0.25, "multiturn": 0.20, "codemixed": 0.15, "facts": 0.05},
+    },
+}
+
+
+def allocate_quotas(target: int, weights: Dict[str, float]) -> Dict[str, int]:
+    """Largest-remainder allocation: quotas sum to target exactly."""
+    raw = {pool: target * weight for pool, weight in weights.items()}
+    quotas = {pool: int(value) for pool, value in raw.items()}
+    remaining = target - sum(quotas.values())
+    order = sorted(weights, key=lambda pool: raw[pool] - quotas[pool], reverse=True)
+    for pool in order[:remaining]:
+        quotas[pool] += 1
+    return quotas
 
 # --------------------------------------------------------------------------------------
 # Text utilities
@@ -725,12 +753,17 @@ def load_jsonl(path: Path) -> List[dict]:
     if not path.exists():
         return []
     rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
+    malformed = 0
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as exc:
+            malformed += 1
+            LOG.warning("Malformed JSONL in %s:%d (%s)", path, line_no, exc.msg)
+    if malformed:
+        LOG.warning("Skipped %d malformed JSONL row(s) from %s", malformed, path)
     return rows
 
 
@@ -739,6 +772,9 @@ async def cmd_generate(args) -> None:
     if args.smoke_test:
         out_dir = out_dir / "smoke"
         args.target = args.smoke_n
+    elif args.target is None:
+        args.target = STAGE_CONFIG[args.stage]["target"]
+    weights = STAGE_CONFIG[args.stage]["weights"]
     out_dir.mkdir(parents=True, exist_ok=True)
     args.out_dir_main = str(Path(args.out_dir))
     rng = random.Random(args.seed)
@@ -757,18 +793,21 @@ async def cmd_generate(args) -> None:
     for pool in pools:
         pools[pool] = [t for t in pools[pool] if t.tid() not in done_ids]
 
-    weights = {"behavior": 0.40, "grounded": 0.25, "multiturn": 0.15, "codemixed": 0.15, "facts": 0.05}
-    avail = {p: w for p, w in weights.items() if pools[p] or done[p]}
-    total_w = sum(avail.values())
+    desired = allocate_quotas(args.target, weights)
     quota = {}
-    for p, w in avail.items():
-        want = round(args.target * w / total_w)
+    for p, want in desired.items():
         cap = done[p] + len(pools[p])
         quota[p] = min(want, cap)
         if cap < want:
-            LOG.warning("Pool %-9s wants %d rows but the bank only supports %d (run `expand`, add topics, or add passages)", p, want, cap)
+            LOG.warning(
+                "Pool %-9s needs %d total rows but the current bank supports %d. "
+                "Expand this pool or add passages; its quota will NOT be reassigned.",
+                p, want, cap,
+            )
+    LOG.info("Stage: %s | target: %d", args.stage, args.target)
     LOG.info("Bank (remaining tasks): %s", {p: len(t) for p, t in pools.items()})
-    LOG.info("Quotas: %s | already accepted: %s", quota, dict(done))
+    LOG.info("Desired quotas: %s", desired)
+    LOG.info("Available quotas: %s | already accepted: %s", quota, dict(done))
 
     sched = Scheduler(pools, quota, done)
     rejects: List[dict] = []
@@ -986,7 +1025,10 @@ def main() -> None:
 
     g = sub.add_parser("generate")
     common(g)
-    g.add_argument("--target", type=int, default=3000)
+    g.add_argument("--stage", choices=sorted(STAGE_CONFIG), default="3k",
+                   help="3k pilot, 10k controlled expansion, or 30k full run; also selects pool proportions")
+    g.add_argument("--target", type=int, default=None,
+                   help="override the stage target (pool proportions still come from --stage)")
     g.add_argument("--passages-file", default=None)
     g.add_argument("--retries", type=int, default=1, help="extra samples per turn on validation failure")
     g.add_argument("--retry-rejected", action="store_true")
