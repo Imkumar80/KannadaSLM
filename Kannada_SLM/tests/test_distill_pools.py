@@ -49,6 +49,14 @@ class DistillationRolloutTests(unittest.TestCase):
             fact_task = next(task for task in pools["facts"] if task.passage)
             self.assertEqual(fact_task.kind, "grounded_qa")
 
+    def test_eval_v1_loads_only_held_out_prompts(self) -> None:
+        eval_path = Path(__file__).resolve().parents[1] / "evaluations" / "sft_eval_v1.json"
+        evalset = dp.EvalSet.load(str(eval_path))
+        self.assertEqual(len(evalset.items), 65)
+        self.assertTrue(evalset.near("ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?"))
+        # Metadata and scoring dimensions must not be treated as prompts.
+        self.assertFalse(evalset.near("instruction_following conversational_naturalness"))
+
     def test_load_jsonl_skips_and_reports_malformed_rows(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sample.jsonl"
