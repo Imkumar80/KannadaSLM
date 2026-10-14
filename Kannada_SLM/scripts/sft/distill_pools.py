@@ -589,9 +589,9 @@ def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Tas
     for pid, text in load_passages(args.passages_file):
         kind, instr = rng.choice(GROUNDED_INSTRUCTIONS)
         if instr is None:
-            pools["grounded"].append(mk("grounded", "grounded_qa", [], f"g:{pid}", passage=text, gen_question=True))
+            pools["grounded"].append(mk("grounded", "grounded_qa", [], f"passage:{pid}", passage=text, gen_question=True))
         else:
-            pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"g:{pid}", passage=text))
+            pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"passage:{pid}", passage=text))
 
         # Passage-backed factual extraction scales the facts pool without inventing
         # answer keys. The passage is included in the user turn and checked by
@@ -600,7 +600,7 @@ def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Tas
         pools["facts"].append(mk(
             "facts", "grounded_qa",
             [f"ಪಠ್ಯ:\n{text}\n\nಕೊಟ್ಟಿರುವ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಆಧರಿಸಿ {title} ಕುರಿತು ಒಂದು ಮುಖ್ಯ ಸಂಗತಿಯನ್ನು ಚಿಕ್ಕದಾಗಿ ತಿಳಿಸಿ."],
-            f"factpassage:{pid}", passage=text
+            f"passage:{pid}", passage=text
         ))
 
     # teacher-expanded prompts
