@@ -55,6 +55,7 @@ scratch_test/
 *.log
 output.txt
 transcribe_test_out.json
+test_response.json
 task.md
 
 # ── System & Editor Files ────────────────────────────────────────────────────

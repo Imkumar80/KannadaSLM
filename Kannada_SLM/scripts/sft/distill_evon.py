@@ -81,10 +81,7 @@ BAD_PREFIXES = (
     "the answer",
 )
 
-client = AsyncOpenAI(
-    base_url=VLLM_BASE_URL,
-    api_key="empty",
-)
+client: AsyncOpenAI = None  # Initialized in main() based on CLI arguments
 
 
 def kannada_char_ratio(text: str) -> float:
@@ -108,7 +105,7 @@ def normalize(text: str) -> str:
 
 def question_key(text: str) -> str:
     text = normalize(text).lower()
-    text = re.sub(r"[?!.,:;\-–—"'“”‘’()\[\]{}]", "", text)
+    text = re.sub(r'[?!.,:;\-–—"\'“”‘’()\[\]{}]', "", text)
     return text
 
 
@@ -322,6 +319,7 @@ async def writer(
 
 
 async def main() -> None:
+    global client
     parser = argparse.ArgumentParser(
         description="High-throughput Gnani-Evon Kannada QA distillation via vLLM"
     )
@@ -336,6 +334,18 @@ async def main() -> None:
         type=int,
         default=32,
         help="Number of async generation workers.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="vLLM server port.",
+    )
+    parser.add_argument(
+        "--url",
+        type=str,
+        default=None,
+        help="Full vLLM base URL (overrides --port if specified).",
     )
     parser.add_argument(
         "--model",
@@ -357,6 +367,9 @@ async def main() -> None:
     )
     args = parser.parse_args()
 
+    base_url = args.url or f"http://localhost:{args.port}/v1"
+    client = AsyncOpenAI(base_url=base_url, api_key="empty")
+
     if args.target <= 0:
         raise ValueError("--target must be > 0")
     if args.workers <= 0:
@@ -377,7 +390,7 @@ async def main() -> None:
         args.target,
         args.workers,
     )
-    LOG.info("Endpoint: %s | Model: %s", VLLM_BASE_URL, args.model)
+    LOG.info("Endpoint: %s | Model: %s", base_url, args.model)
     LOG.info("Existing accepted samples: %d", len(existing_rows))
 
     try:
@@ -393,7 +406,7 @@ async def main() -> None:
     except Exception as exc:
         LOG.error(
             "Could not connect to vLLM at %s: %s",
-            VLLM_BASE_URL,
+            base_url,
             exc,
         )
         return

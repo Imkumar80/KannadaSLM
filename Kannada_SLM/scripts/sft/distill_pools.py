@@ -1,0 +1,1026 @@
+"""scripts/sft/distill_pools.py
+
+Pool-based teacher distillation for Kannada SFT data.
+
+Why pools: a closed-book "ask a teacher about Karnataka trivia" bank gives fluent
+but unreliable facts. This script instead builds data from pools where answers are
+either independent of the teacher's memory or can be checked programmatically.
+
+Pools (default share of --target):
+    behavior   40%  rewriting, letters/messages, advice, simple explanations, small talk, translation
+    grounded   25%  answer / summarize from a passage placed IN the user turn (needs --passages-file)
+    multiturn  15%  name / preference / correction recall, "make it shorter" follow-ups
+    codemixed  15%  Kannada + English technical words, code explanation
+    facts       5%  tiny set of questions with known keywords the answer MUST contain
+
+Commands:
+    passages   build passages.jsonl from Kannada Wikipedia (title is prepended so the subject is named)
+    expand     ask the teacher for varied user prompts per topic (prompts are masked in SFT loss)
+    generate   run teacher answers through validators; resumable; writes raw.jsonl + rejected.jsonl
+    finalize   dedupe, split by base topic, write train_pools.jsonl / val_pools.jsonl
+
+Typical run:
+    python scripts/sft/distill_pools.py passages --n 1500
+    python scripts/sft/distill_pools.py expand --model gemma3:27b
+    python scripts/sft/distill_pools.py generate --smoke-test --passages-file data/sft_pools/passages.jsonl
+    python scripts/sft/distill_pools.py generate --target 3000 --workers 4 \
+        --passages-file data/sft_pools/passages.jsonl --eval-file evaluations/eval_v1.json
+    python scripts/sft/distill_pools.py finalize
+
+Note: Kannada in the prompt templates below was written by an AI, not a native speaker.
+Have a Kannada speaker read the templates and the first 50 outputs before a full run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import logging
+import random
+import re
+import sys
+import time
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional, Set, Tuple
+
+import aiohttp
+
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s", datefmt="%H:%M:%S")
+LOG = logging.getLogger("distill_pools")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DIR = PROJECT_ROOT / "data" / "sft_pools"
+
+# --------------------------------------------------------------------------------------
+# Text utilities
+# --------------------------------------------------------------------------------------
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9_'\-]*")
+CODE_BLOCK = re.compile(r"```.*?```", re.S)
+INLINE_CODE = re.compile(r"`[^`]*`")
+THINK_TAG = re.compile(r"<think>.*?</think>|</?think>", re.S | re.I)
+KN_WORD = re.compile(r"[\u0C80-\u0CFF]+")
+TOKEN = re.compile(r"[\u0C80-\u0CFFA-Za-z0-9]+")
+DIGIT_TABLE = str.maketrans("೦೧೨೩೪೫೬೭೮೯", "0123456789")
+ENDS = (".", "?", "!", "।", ")", "”", '"', "…")
+
+# Latin words allowed in code-mixed answers even if the user did not write them.
+ALLOW_LATIN = {
+    "api", "ram", "cpu", "gpu", "pdf", "ui", "os", "url", "usb", "sql", "otp", "upi", "vpn", "app", "apps",
+    "wi-fi", "wifi", "email", "mobile", "laptop", "phone", "python", "javascript", "git", "docker", "linux",
+    "bluetooth", "excel", "whatsapp", "google", "windows", "android", "ios", "file", "files", "link", "login",
+    "password", "backup", "cloud", "code", "server", "browser", "router", "internet", "data", "database",
+}
+
+
+def is_kn(c: str) -> bool:
+    return "\u0c80" <= c <= "\u0cff"
+
+
+def clean(text: str) -> str:
+    text = THINK_TAG.sub("", text)
+    text = unicodedata.normalize("NFC", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def norm(text: str) -> str:
+    """Matching form: NFC, no ZWJ/ZWNJ, whitespace-collapsed."""
+    text = unicodedata.normalize("NFC", text).replace("\u200c", "").replace("\u200d", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def kn_letters(text: str) -> int:
+    return sum(1 for c in text if is_kn(c) and c.isalpha())
+
+
+def kw_match(keyword: str, text: str) -> bool:
+    """Prefix match so inflected forms count (ಮೈಸೂರು ~ ಮೈಸೂರಿನಲ್ಲಿ)."""
+    k = norm(keyword)
+    return k[: max(3, len(k) - 2)] in norm(text)
+
+
+def grounding_score(answer: str, passage: str) -> float:
+    pw = {w[:4] for w in KN_WORD.findall(norm(passage)) if len(w) >= 4}
+    aw = [w[:4] for w in KN_WORD.findall(norm(answer)) if len(w) >= 4]
+    if not aw:
+        return 1.0
+    return sum(w in pw for w in aw) / len(aw)
+
+
+def digits_of(text: str) -> Set[str]:
+    return set(re.findall(r"\d+", text.translate(DIGIT_TABLE)))
+
+
+# --------------------------------------------------------------------------------------
+# Tasks
+# --------------------------------------------------------------------------------------
+KIND_CFG = {
+    "rewrite": dict(min_words=3, max_words=70, max_tokens=200),
+    "letter": dict(min_words=15, max_words=200, max_tokens=520, end_punct=False),
+    "advice": dict(min_words=8, max_words=170, max_tokens=450),
+    "explain": dict(min_words=8, max_words=130, max_tokens=350),
+    "smalltalk": dict(min_words=5, max_words=90, max_tokens=250),
+    "translate": dict(min_words=3, max_words=60, max_tokens=200),
+    "codemixed": dict(min_words=12, max_words=170, max_tokens=450, latin="allow"),
+    "code": dict(min_words=12, max_words=170, max_tokens=450, latin="allow"),
+    "fact": dict(min_words=2, max_words=60, max_tokens=200),
+    "grounded_qa": dict(min_words=6, max_words=130, max_tokens=420),
+    "grounded_sum": dict(min_words=6, max_words=130, max_tokens=420),
+    "mt": dict(min_words=3, max_words=150, max_tokens=350),
+}
+
+
+@dataclass
+class Task:
+    pool: str
+    kind: str
+    turns: List[str]
+    base_id: str
+    passage: str = ""
+    gen_question: bool = False
+    latin: str = "none"          # "none" or "allow"
+    min_words: int = 5
+    max_words: int = 120
+    max_tokens: int = 400
+    end_punct: bool = True
+    expect_any: List[str] = field(default_factory=list)
+    expect_all: List[str] = field(default_factory=list)
+    check_shorter: bool = False
+    temperature: float = 0.4
+
+    def tid(self) -> str:
+        key = "|".join([self.pool, self.kind, "||".join(self.turns), self.passage[:300]])
+        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+
+
+def mk(pool: str, kind: str, turns: List[str], base: str, **kw) -> Task:
+    cfg_key = "mt" if kind.startswith("mt_") else kind
+    cfg = dict(KIND_CFG[cfg_key])
+    cfg.update(kw)
+    return Task(pool=pool, kind=kind, turns=turns, base_id=f"{kind}:{base}", **cfg)
+
+
+# --------------------------------------------------------------------------------------
+# Prompt seeds (template Kannada written by an AI; have a native speaker review)
+# --------------------------------------------------------------------------------------
+REWRITE_SENTENCES = [
+    "ನಾಳೆ ನಾನು ಆಫೀಸಿಗೆ ಬರುವುದಿಲ್ಲ.", "ನಿನ್ನ ಪುಸ್ತಕ ಕೊಡು, ನಾಳೆ ವಾಪಸ್ ಕೊಡ್ತೀನಿ.",
+    "ನನಗೆ ತುಂಬಾ ಹಸಿವಾಗಿದೆ, ಏನಾದರೂ ತಿನ್ನಲು ಕೊಡಿ.", "ಈ ಕೆಲಸ ಇವತ್ತೇ ಮುಗಿಸಬೇಕು.",
+    "ನೀವು ಬರದಿದ್ದರೆ ನನಗೆ ಬೇಜಾರಾಗುತ್ತೆ.", "ಬಸ್ಸು ತುಂಬಾ ತಡವಾಗಿ ಬಂತು.",
+    "ನಾನು ನಿಮ್ಮ ಸಹಾಯಕ್ಕೆ ಕೃತಜ್ಞನಾಗಿದ್ದೇನೆ.", "ಮಳೆ ಬರುತ್ತಿರುವುದರಿಂದ ಕಾರ್ಯಕ್ರಮವನ್ನು ಮುಂದೂಡಲಾಗಿದೆ.",
+    "ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ನಿಧಾನವಾಗಿ ಮಾತನಾಡಿ.", "ನನ್ನ ಮೊಬೈಲ್ ಚಾರ್ಜ್ ಮುಗಿದಿದೆ.",
+    "ನಾವು ಸಂಜೆ ಐದು ಗಂಟೆಗೆ ಭೇಟಿಯಾಗೋಣ.", "ಅವನು ನಿನ್ನೆ ಊರಿಗೆ ಹೋದ.",
+    "ಪರೀಕ್ಷೆಗೆ ಚೆನ್ನಾಗಿ ತಯಾರಿ ಮಾಡಬೇಕು.", "ಇಲ್ಲಿ ಕುಳಿತುಕೊಳ್ಳಿ, ನಾನು ಈಗ ಬರುತ್ತೇನೆ.",
+    "ಈ ಊಟ ತುಂಬಾ ರುಚಿಯಾಗಿದೆ.", "ನಮ್ಮ ಮನೆಗೆ ಬನ್ನಿ, ಚಹಾ ಕುಡಿಯೋಣ.",
+    "ನನಗೆ ಈ ವಿಷಯ ಅರ್ಥವಾಗಲಿಲ್ಲ, ಇನ್ನೊಮ್ಮೆ ಹೇಳಿ.", "ಅಣ್ಣ ಇವತ್ತು ಬೆಂಗಳೂರಿಗೆ ಹೋಗುತ್ತಾನೆ.",
+    "ಕರೆಂಟ್ ಹೋಗಿದೆ, ಮೇಣದಬತ್ತಿ ಹಚ್ಚು.", "ನೀವು ಕೊಟ್ಟ ಸಲಹೆ ನನಗೆ ತುಂಬಾ ಉಪಯೋಗವಾಯಿತು.",
+]
+REWRITE_PHRASINGS = [
+    "ಈ ವಾಕ್ಯವನ್ನು ಹೆಚ್ಚು ಗೌರವಪೂರ್ವಕವಾಗಿ ಬದಲಿಸಿ: {s}",
+    "ಈ ವಾಕ್ಯವನ್ನು ಆಡುಮಾತಿನ ಶೈಲಿಯಲ್ಲಿ ಬರೆಯಿರಿ: {s}",
+    "ಈ ವಾಕ್ಯವನ್ನು ಬೇರೆ ಪದಗಳಲ್ಲಿ ಮತ್ತೆ ಬರೆಯಿರಿ: {s}",
+    "ಈ ವಾಕ್ಯದ ವ್ಯಾಕರಣ ಮತ್ತು ಕಾಗುಣಿತ ಸರಿಯಾಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ: {s}",
+]
+LETTER_SITUATIONS = [
+    "ರಜೆಗಾಗಿ ಮುಖ್ಯೋಪಾಧ್ಯಾಯರಿಗೆ ಒಂದು ಅರ್ಜಿ ಪತ್ರ", "ಸ್ನೇಹಿತನ ಜನ್ಮದಿನಕ್ಕೆ ಶುಭಾಶಯ ಸಂದೇಶ",
+    "ಶಿಕ್ಷಕರಿಗೆ ಕೃತಜ್ಞತಾ ಪತ್ರ", "ನೀರು ಸರಬರಾಜು ಸಮಸ್ಯೆಯ ಬಗ್ಗೆ ಪುರಸಭೆಗೆ ದೂರು ಪತ್ರ",
+    "ಗೃಹಪ್ರವೇಶಕ್ಕೆ ಆಹ್ವಾನ ಪತ್ರ", "ಅಜ್ಜ-ಅಜ್ಜಿಗೆ ಕುಶಲ ವಿಚಾರಿಸುವ ಪತ್ರ",
+    "ಸಹೋದ್ಯೋಗಿಗೆ ಸಭೆಯ ಸಮಯ ಬದಲಾದ ಬಗ್ಗೆ ಸಂದೇಶ", "ಮದುವೆಗೆ ಬರಲು ಸಾಧ್ಯವಿಲ್ಲ ಎಂದು ತಿಳಿಸುವ ಸಂದೇಶ",
+    "ಹೊಸ ಉದ್ಯೋಗ ಪಡೆದ ಸ್ನೇಹಿತನಿಗೆ ಅಭಿನಂದನೆ ಸಂದೇಶ", "ಮನೆ ಬಾಡಿಗೆಯ ಬಗ್ಗೆ ಮಾಲೀಕರಿಗೆ ವಿನಂತಿ ಸಂದೇಶ",
+    "ಅನಾರೋಗ್ಯದ ಕಾರಣ ಕಚೇರಿಗೆ ರಜೆ ಕೇಳುವ ಇಮೇಲ್", "ನೆರೆಹೊರೆಯವರಿಗೆ ಹಬ್ಬದ ಶುಭಾಶಯ ಸಂದೇಶ",
+]
+LETTER_PHRASINGS = [
+    "{s} ಬರೆಯಿರಿ.", "{s} ಒಂದು ಚಿಕ್ಕ ಮಾದರಿ ಬರೆದುಕೊಡಿ.", "ನನಗೆ {s} ಬೇಕು, ಬರೆದುಕೊಡಿ.",
+]
+ADVICE_TOPICS = [
+    "ನಿದ್ರೆ", "ಪರೀಕ್ಷೆ ತಯಾರಿ", "ಹಣ ಉಳಿತಾಯ", "ಸಂದರ್ಶನ ತಯಾರಿ", "ಹೊಸ ಊರಿಗೆ ಸ್ಥಳಾಂತರ", "ಅಡುಗೆ ಕಲಿಕೆ",
+    "ಪ್ರವಾಸದ ಪ್ಯಾಕಿಂಗ್", "ಮಕ್ಕಳ ಓದುವ ಹವ್ಯಾಸ", "ಸಭೆಯಲ್ಲಿ ಮಾತನಾಡುವ ಧೈರ್ಯ", "ಸಮಯ ನಿರ್ವಹಣೆ",
+    "ಒತ್ತಡ ನಿರ್ವಹಣೆ", "ಹೊಸ ಭಾಷೆ ಕಲಿಕೆ", "ಮನೆಯ ಸ್ವಚ್ಛತೆ", "ಸ್ನೇಹಿತರೊಂದಿಗಿನ ಭಿನ್ನಾಭಿಪ್ರಾಯ ಪರಿಹಾರ",
+    "ಬೆಳಗಿನ ದಿನಚರಿ", "ಪುಸ್ತಕ ಓದುವ ಅಭ್ಯಾಸ", "ಕಚೇರಿಯ ಸಹೋದ್ಯೋಗಿ ಸಂಬಂಧ", "ಮೊಬೈಲ್ ಬಳಕೆ ನಿಯಂತ್ರಣ",
+    "ಕೃತಜ್ಞತೆಯ ಅಭ್ಯಾಸ", "ಮನೆಯ ಬಜೆಟ್", "ಸಣ್ಣ ವ್ಯಾಪಾರ ಆರಂಭ", "ಪರಿಸರ ಸ್ನೇಹಿ ಜೀವನ", "ಮನೆಯ ತೋಟಗಾರಿಕೆ",
+]
+ADVICE_PHRASINGS = [
+    "{t} ಬಗ್ಗೆ ಮೂರು ಸರಳ ಸಲಹೆಗಳನ್ನು ಕೊಡಿ.", "{t} ಬಗ್ಗೆ ನನಗೆ ಸ್ವಲ್ಪ ಮಾರ್ಗದರ್ಶನ ಬೇಕು.",
+    "{t} ಕುರಿತು ಒಂದು ಚಿಕ್ಕ ಪ್ಯಾರಾಗ್ರಾಫ್ ಬರೆಯಿರಿ.", "{t} ಬಗ್ಗೆ ಯಾವ ತಪ್ಪುಗಳನ್ನು ತಪ್ಪಿಸಬೇಕು?",
+]
+EXPLAIN_CONCEPTS = [
+    "ಮಳೆ", "ಇಂಟರ್ನೆಟ್", "ವಿದ್ಯುತ್", "ಗುರುತ್ವಾಕರ್ಷಣೆ", "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ", "ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ", "ಮೋಡ",
+    "ಕಾಮನಬಿಲ್ಲು", "ಋತುಗಳು", "ಜಿಪಿಎಸ್", "ಲಸಿಕೆ", "ಸೌರಶಕ್ತಿ", "ಮರುಬಳಕೆ", "ಹಣದುಬ್ಬರ",
+]
+EXPLAIN_PHRASINGS = [
+    "{c} ಎಂದರೇನು? ಹತ್ತು ವರ್ಷದ ಮಗುವಿಗೆ ಅರ್ಥವಾಗುವಂತೆ ವಿವರಿಸಿ.", "{c} ಬಗ್ಗೆ ಎರಡು ವಾಕ್ಯಗಳಲ್ಲಿ ಸರಳವಾಗಿ ಹೇಳಿ.",
+]
+SMALLTALK = [
+    "ಶುಭೋದಯ!", "ಶುಭ ಸಂಜೆ, ಹೇಗಿದ್ದೀರಿ?", "ನಾನು ಇವತ್ತು ತುಂಬಾ ದಣಿದಿದ್ದೇನೆ.",
+    "ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶದ ಬಗ್ಗೆ ತುಂಬಾ ಭಯವಾಗುತ್ತಿದೆ.", "ನನ್ನ ಸ್ನೇಹಿತ ನನ್ನ ಜೊತೆ ಮಾತನಾಡುತ್ತಿಲ್ಲ, ಬೇಸರವಾಗಿದೆ.",
+    "ನನಗೆ ಹೊಸ ಕೆಲಸ ಸಿಕ್ಕಿದೆ! ತುಂಬಾ ಖುಷಿಯಾಗಿದೆ.", "ನನಗೆ ಏನೂ ಮಾಡಲು ಮನಸ್ಸಿಲ್ಲ.",
+    "ಧನ್ಯವಾದಗಳು, ನಿಮ್ಮ ಸಹಾಯ ಉಪಯುಕ್ತವಾಗಿತ್ತು.", "ಇವತ್ತು ನನ್ನ ಹುಟ್ಟುಹಬ್ಬ!", "ನನಗೆ ನಿದ್ರೆ ಬರುತ್ತಿಲ್ಲ.",
+    "ನನ್ನ ಮಗ ಹೊಸ ಶಾಲೆಗೆ ಹೋಗುತ್ತಿದ್ದಾನೆ, ಅವನಿಗೆ ಶುಭ ಹಾರೈಸಿ.", "ಬೇಸರವಾಗುತ್ತಿದೆ, ಏನಾದರೂ ಮಾತಾಡೋಣ.",
+]
+SMALLTALK_EXPAND_TOPICS = [
+    "ದಿನದ ಶುಭಾಶಯ ಮತ್ತು ಕುಶಲ ವಿಚಾರಣೆ", "ದಣಿವು ಅಥವಾ ಬೇಸರ ಹಂಚಿಕೊಳ್ಳುವುದು", "ಸಂತೋಷದ ಸುದ್ದಿ ಹಂಚಿಕೊಳ್ಳುವುದು",
+    "ಪರೀಕ್ಷೆ ಅಥವಾ ಸಂದರ್ಶನದ ಆತಂಕ", "ಸ್ನೇಹಿತರೊಂದಿಗೆ ಮನಸ್ತಾಪ", "ನಿದ್ರೆ ಬರದಿರುವುದು", "ಧನ್ಯವಾದ ಹೇಳುವುದು",
+    "ಹಬ್ಬದ ಶುಭಾಶಯ ಕೋರುವುದು",
+]
+TRANSLATE_EN = [
+    "Please send me the report by tomorrow evening.", "The meeting has been postponed to next week.",
+    "I am learning to cook traditional dishes.", "Could you tell me the way to the nearest bus stop?",
+    "Drinking enough water is important for good health.", "My brother works in a software company in Bengaluru.",
+    "The train will arrive at the station at six o'clock.", "Thank you for inviting us to your wedding.",
+    "It has been raining heavily since morning.", "I would like to book a table for four people.",
+    "Please keep your mobile phones on silent.", "The library is open from nine to five.",
+    "He forgot to bring his umbrella today.", "We should plant more trees in our neighbourhood.",
+    "Can you help me fill out this form?", "Education is the most powerful tool for change.",
+]
+TRANSLATE_PHRASINGS = ["ಈ ವಾಕ್ಯವನ್ನು ಕನ್ನಡಕ್ಕೆ ಅನುವಾದಿಸಿ: {e}", 'ಕನ್ನಡದಲ್ಲಿ ಹೇಗೆ ಹೇಳುವುದು: "{e}"']
+
+TECH_TERMS = [
+    "API", "database", "Git", "Wi-Fi router", "Excel formula", "RAM", "password manager", "WhatsApp backup",
+    "UPI", "OTP", "cloud storage", "Python", "JavaScript", "Docker", "SQL query", "machine learning", "Linux",
+    "Bluetooth", "VPN", "pdf file",
+]
+TECH_PHRASINGS = [
+    "ನನಗೆ {t} ಅರ್ಥ ಆಗ್ತಿಲ್ಲ, ಸರಳವಾಗಿ ವಿವರಿಸಿ.", "{t} ಅಂದ್ರೆ ಏನು? ಉದಾಹರಣೆ ಸಹಿತ ಹೇಳಿ.",
+    "ನನ್ನ ಕೆಲಸದಲ್ಲಿ {t} ಹೇಗೆ ಉಪಯೋಗಿಸಬೇಕು?",
+]
+TECH_SITUATIONS = [
+    "ನಾಳೆ project submit ಮಾಡಬೇಕು, ಸಮಯ ಇಲ್ಲ. ಏನು ಮಾಡಲಿ?", "meeting ಗೆ prepare ಆಗೋದು ಹೇಗೆ?",
+    "ನನ್ನ laptop ತುಂಬಾ slow ಆಗಿದೆ, ಏನು ಮಾಡಬೇಕು?", "ನನ್ನ phone ನಲ್ಲಿ storage full ಆಗಿದೆ, ಹೇಗೆ clean ಮಾಡಲಿ?",
+    "interview ಗೆ ಹೇಗೆ prepare ಮಾಡಬೇಕು?", "ನಾನು resume ಹೇಗೆ ಬರೆಯಬೇಕು?",
+    "ನನ್ನ email ನಲ್ಲಿ spam ತುಂಬಾ ಬರ್ತಿದೆ, ಏನು ಮಾಡಲಿ?", "online class ನಲ್ಲಿ focus ಮಾಡೋದು ಹೇಗೆ?",
+    "ಹೊಸ app install ಮಾಡುವ ಮೊದಲು ಏನು check ಮಾಡಬೇಕು?",
+    "ModuleNotFoundError: No module named 'numpy' ಅಂತ error ಬರ್ತಿದೆ, ಏನು ಮಾಡಲಿ?",
+]
+CODE_SNIPPETS = [
+    "```python\nfor i in range(3):\n    print(i * 2)\n```",
+    "```python\nnums = [1, 2, 3, 4]\nprint(sum(nums) / len(nums))\n```",
+    '```python\nname = input()\nprint("Hello", name)\n```',
+    "```sql\nSELECT name FROM students WHERE marks > 80;\n```",
+    "```javascript\nconst total = items.reduce((a, b) => a + b, 0);\n```",
+    '```bash\nls -l | grep ".txt"\n```',
+]
+FACTS = [  # (question, keywords; at least one must appear in the answer)
+    ("ಜೋಗ ಜಲಪಾತ ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?", ["ಶರಾವತಿ"]),
+    ("ಹಂಪಿ ಯಾವ ಸಾಮ್ರಾಜ್ಯದ ರಾಜಧಾನಿಯಾಗಿತ್ತು?", ["ವಿಜಯನಗರ"]),
+    ("ಕುವೆಂಪು ಅವರಿಗೆ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ತಂದುಕೊಟ್ಟ ಕೃತಿ ಯಾವುದು?", ["ರಾಮಾಯಣ ದರ್ಶನಂ", "ರಾಮಾಯಣ"]),
+    ("ಕಾವೇರಿ ನದಿ ಹುಟ್ಟುವ ಸ್ಥಳ ಯಾವುದು?", ["ತಲಕಾವೇರಿ"]),
+    ("ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವವನ್ನು ಯಾವ ತಿಂಗಳಲ್ಲಿ ಆಚರಿಸಲಾಗುತ್ತದೆ?", ["ನವೆಂಬರ್"]),
+    ("ಶ್ರವಣಬೆಳಗೊಳದ ಪ್ರಸಿದ್ಧ ಪ್ರತಿಮೆ ಯಾವುದು?", ["ಗೊಮ್ಮಟ", "ಬಾಹುಬಲಿ"]),
+    ("ಯಕ್ಷಗಾನ ಕರ್ನಾಟಕದ ಯಾವ ಭಾಗದಲ್ಲಿ ಹೆಚ್ಚು ಪ್ರಸಿದ್ಧ?", ["ಕರಾವಳಿ", "ಉಡುಪಿ", "ದಕ್ಷಿಣ ಕನ್ನಡ"]),
+    ("ಕರ್ನಾಟಕದ ರಾಜ್ಯ ಪ್ರಾಣಿ ಯಾವುದು?", ["ಆನೆ"]),
+    ("ಕರ್ನಾಟಕದ ರಾಜ್ಯ ಪಕ್ಷಿ ಯಾವುದು?", ["ನೀಲಕಂಠ"]),
+    ("ಸೌರವ್ಯೂಹದ ಅತ್ಯಂತ ದೊಡ್ಡ ಗ್ರಹ ಯಾವುದು?", ["ಗುರು"]),
+    ("ಭೂಮಿಯ ಸುತ್ತ ತಿರುಗುವ ನೈಸರ್ಗಿಕ ಉಪಗ್ರಹ ಯಾವುದು?", ["ಚಂದ್ರ"]),
+    ("ಭಾರತದ ಸ್ವಾತಂತ್ರ್ಯ ದಿನಾಚರಣೆ ಯಾವ ತಿಂಗಳಲ್ಲಿ ಬರುತ್ತದೆ?", ["ಆಗಸ್ಟ್"]),
+    ("ಬಸವಣ್ಣನವರು ಯಾವ ಸಾಹಿತ್ಯ ಪ್ರಕಾರದ ಮೂಲಕ ಪ್ರಸಿದ್ಧರು?", ["ವಚನ"]),
+]
+FACT_PHRASINGS = ["{q}", "ಸಂಕ್ಷಿಪ್ತವಾಗಿ ಹೇಳಿ: {q}"]
+
+NAMES = [
+    "ರಮೇಶ್", "ಸುಮಾ", "ಕಿರಣ್", "ಅನಿತಾ", "ಮಂಜುನಾಥ್", "ಪ್ರಿಯಾ", "ವಿಜಯ್", "ಲಕ್ಷ್ಮಿ", "ಸಂದೀಪ್", "ಶ್ರುತಿ", "ಅರುಣ್",
+    "ಕವಿತಾ", "ನವೀನ್", "ರೇಖಾ", "ಹರೀಶ್", "ದೀಪಾ", "ಗಿರೀಶ್", "ಸವಿತಾ", "ಮಹೇಶ್", "ಸುನೀತಾ", "ಪ್ರಕಾಶ್", "ಭಾರತಿ",
+    "ಚೇತನ್", "ಮೀನಾ",
+]
+CITIES = ["ಮೈಸೂರು", "ಹುಬ್ಬಳ್ಳಿ", "ಮಂಗಳೂರು", "ಬೆಳಗಾವಿ", "ಶಿವಮೊಗ್ಗ", "ಧಾರವಾಡ", "ತುಮಕೂರು", "ಬೆಂಗಳೂರು"]
+FOODS = ["ಮಸಾಲೆ ದೋಸೆ", "ಬಿಸಿಬೇಳೆ ಬಾತ್", "ರಾಗಿ ಮುದ್ದೆ", "ಪಾಯಸ", "ಉಪ್ಪಿಟ್ಟು", "ಇಡ್ಲಿ"]
+
+GROUNDED_INSTRUCTIONS = [
+    ("grounded_sum", "ಈ ಪಠ್ಯವನ್ನು ಎರಡು ವಾಕ್ಯಗಳಲ್ಲಿ ಸಾರಾಂಶ ಮಾಡಿ."),
+    ("grounded_sum", "ಈ ಪಠ್ಯದ ಮುಖ್ಯ ಅಂಶಗಳನ್ನು ಮೂರು ಬಿಂದುಗಳಲ್ಲಿ ಬರೆಯಿರಿ."),
+    ("grounded_sum", "ಈ ಪಠ್ಯವನ್ನು ಸರಳ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸಿ."),
+    ("grounded_sum", "ಈ ಪಠ್ಯದಲ್ಲಿ ಉಲ್ಲೇಖಿಸಿರುವ ಪ್ರಮುಖ ಹೆಸರುಗಳು ಅಥವಾ ಸ್ಥಳಗಳು ಯಾವುವು?"),
+    ("grounded_qa", None),   # teacher writes one question, then answers it
+    ("grounded_qa", None),
+]
+
+# --------------------------------------------------------------------------------------
+# Teacher prompts
+# --------------------------------------------------------------------------------------
+SYS_BASE = """ನೀವು ಸಹಾಯಕ ಕನ್ನಡ AI ಸಹಾಯಕ. ಬಳಕೆದಾರರ ಸಂದೇಶಕ್ಕೆ ಸ್ಪಷ್ಟ, ನಿಖರ ಮತ್ತು ನೈಸರ್ಗಿಕ ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಿಸಿ.
+
+ನಿಯಮಗಳು:
+1. ಶಿಷ್ಟ ಕನ್ನಡ ಬಳಸಿ; ಅಗತ್ಯವಿಲ್ಲದೆ ಇಂಗ್ಲಿಷ್ ಪದಗಳನ್ನು ಬಳಸಬೇಡಿ.
+2. ನೇರವಾಗಿ ಉತ್ತರಿಸಿ; ಪೀಠಿಕೆ ಬೇಡ.
+3. ಉತ್ತರ ಪೂರ್ಣಗೊಂಡ ತಕ್ಷಣ ನಿಲ್ಲಿಸಿ. ಉದ್ದ ಹೆಚ್ಚಿಸಲು ಅನಗತ್ಯ ವಾಕ್ಯಗಳನ್ನು ಸೇರಿಸಬೇಡಿ.
+4. ನಿಮಗೆ ಖಚಿತವಿಲ್ಲದ ಮಾಹಿತಿಯನ್ನು ಊಹಿಸಬೇಡಿ; ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ 'ನನಗೆ ಖಚಿತವಿಲ್ಲ' ಎಂದು ಹೇಳಿ.
+5. ನೀವು ಒಬ್ಬ AI ಸಹಾಯಕ. ಮನುಷ್ಯರಂತೆ ತಿನ್ನುವುದು, ಧರಿಸುವುದು ಅಥವಾ ಕುಟುಂಬ ಹೊಂದಿರುವುದನ್ನು ಹೇಳಬೇಡಿ."""
+SYS_ADD = {
+    "grounded": "\n6. ಕೊಟ್ಟಿರುವ ಪಠ್ಯದಲ್ಲಿರುವ ಮಾಹಿತಿಯನ್ನು ಮಾತ್ರ ಬಳಸಿ. ಪಠ್ಯದಲ್ಲಿ ಉತ್ತರ ಇಲ್ಲದಿದ್ದರೆ 'ಈ ಪಠ್ಯದಲ್ಲಿ ಆ ಮಾಹಿತಿ ಇಲ್ಲ' ಎಂದು ಹೇಳಿ.",
+    "codemixed": "\n6. ಬಳಕೆದಾರರು ಬಳಸಿದ ತಾಂತ್ರಿಕ ಇಂಗ್ಲಿಷ್ ಪದಗಳನ್ನು ಹಾಗೆಯೇ ಉಳಿಸಿ; ಉಳಿದ ವಿವರಣೆ ಕನ್ನಡದಲ್ಲಿರಲಿ.",
+    "fact": "\n6. ಚಿಕ್ಕ ಮತ್ತು ನೇರ ಉತ್ತರ (1–2 ವಾಕ್ಯ) ನೀಡಿ.",
+    "translate": "\n6. ಅನುವಾದ ಮಾತ್ರ ನೀಡಿ; ಬೇರೆ ವಿವರಣೆ ಬೇಡ.",
+    "letter": "\n6. ಪತ್ರ ಅಥವಾ ಸಂದೇಶವನ್ನು ನೇರವಾಗಿ ಬರೆಯಿರಿ.",
+}
+QGEN_SYS = """ಕೊಟ್ಟಿರುವ ಪಠ್ಯದಿಂದ ಉತ್ತರಿಸಬಹುದಾದ ಒಂದೇ ಒಂದು ಸ್ಪಷ್ಟ ಪ್ರಶ್ನೆಯನ್ನು ಕನ್ನಡದಲ್ಲಿ ಬರೆಯಿರಿ.
+ಪ್ರಶ್ನೆಯಲ್ಲಿ ವಿಷಯದ ಹೆಸರನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಬರೆಯಿರಿ ('ಈ ವ್ಯಕ್ತಿ', 'ಅವನು' ಎಂದು ಬರೆಯಬೇಡಿ). ಪ್ರಶ್ನೆ ಮಾತ್ರ ಔಟ್ಪುಟ್ ಮಾಡಿ."""
+EXPAND_SYS = "ನೀವು ಕನ್ನಡ AI ಸಹಾಯಕರಿಗೆ ಬಳಕೆದಾರರು ಕಳುಹಿಸಬಹುದಾದ ನೈಜ ಸಂದೇಶಗಳನ್ನು ಬರೆಯುವ ಸಹಾಯಕ."
+EXPAND_USER = ("ಒಬ್ಬ ಬಳಕೆದಾರ ಕನ್ನಡ AI ಸಹಾಯಕರಿಗೆ '{topic}' ವಿಷಯದ ಬಗ್ಗೆ ಕಳುಹಿಸಬಹುದಾದ {k} ವಿಭಿನ್ನ ಸಂದೇಶಗಳನ್ನು ಬರೆಯಿರಿ. "
+               "ಪ್ರತಿಯೊಂದೂ ಬೇರೆ ಬೇರೆ ಶೈಲಿಯಲ್ಲಿರಲಿ (ಪ್ರಶ್ನೆ, ವಿನಂತಿ, ಸಮಸ್ಯೆಯ ವಿವರಣೆ). ಪ್ರತಿ ಸಂದೇಶ ಪ್ರತ್ಯೇಕ ಸಾಲಿನಲ್ಲಿರಲಿ, "
+               "ಸಂಖ್ಯೆ ಹಾಕಬೇಡಿ. ಸಂದೇಶಗಳನ್ನು ಮಾತ್ರ ಔಟ್ಪುಟ್ ಮಾಡಿ.{extra}")
+EXPAND_CODEMIX = (" ಕನ್ನಡದ ಜೊತೆ ಇಂಗ್ಲಿಷ್ ತಾಂತ್ರಿಕ ಪದಗಳನ್ನು ಸ್ವಾಭಾವಿಕವಾಗಿ ಮಿಶ್ರ ಮಾಡಿ "
+                  "(ಉದಾ: 'ನನ್ನ laptop slow ಆಗಿದೆ').")
+DANGLING = ["ಈ ವ್ಯಕ್ತಿ", "ಈ ವ್ಯಕ್ತ", "ಅವನು", "ಅವಳು", "ಈತ", "ಆತ", "ಇವರು"]
+
+# --------------------------------------------------------------------------------------
+# Validation
+# --------------------------------------------------------------------------------------
+def validate_turn(ans: str, finish: Optional[str], task: Task, ctx: str, passage: str = "",
+                  prev_ans: Optional[str] = None, final: bool = True) -> Optional[str]:
+    """Return a rejection reason, or None if the answer passes."""
+    if not ans:
+        return "empty"
+    if finish == "length":
+        return "truncated"
+    body = INLINE_CODE.sub("", CODE_BLOCK.sub("", ans))
+    if any(c.isalpha() and not is_kn(c) and not ("a" <= c.lower() <= "z") for c in body):
+        return "foreign_script"
+    words = LATIN_WORD.findall(body)
+    if task.latin == "none":
+        if words:
+            return "latin_in_answer"
+    else:
+        allowed = ALLOW_LATIN | {w.lower() for w in LATIN_WORD.findall(ctx)}
+        if any(w.lower() not in allowed for w in words):
+            return "unlisted_latin"
+        if kn_letters(body) < 3 * sum(len(w) for w in words):
+            return "too_much_latin"
+    n = len(ans.split())
+    if n < task.min_words:
+        return "too_short"
+    if n > task.max_words:
+        return "too_long"
+    if kn_letters(body) < 6 and not CODE_BLOCK.search(ans):
+        return "no_kannada"
+    ws = body.split()
+    grams = Counter(tuple(ws[i:i + 4]) for i in range(max(0, len(ws) - 3)))
+    if grams and max(grams.values()) >= 3:
+        return "repetition"
+    if task.end_punct and not (ans.rstrip().endswith(ENDS) or ans.rstrip().endswith("```")):
+        return "no_terminal_punct"
+    if final:
+        if task.expect_any and not any(kw_match(k, ans) for k in task.expect_any):
+            return "expectation_failed"
+        if task.expect_all and not all(kw_match(k, ans) for k in task.expect_all):
+            return "expectation_failed"
+        if task.check_shorter and prev_ans and len(ans.split()) > 0.8 * len(prev_ans.split()):
+            return "not_shorter"
+    if passage:
+        if grounding_score(ans, passage) < 0.5:
+            return "ungrounded"
+        if not digits_of(ans) <= digits_of(passage) | digits_of(ctx):
+            return "ungrounded_number"
+    return None
+
+
+def validate_question(q: str) -> Optional[str]:
+    if not q.endswith("?"):
+        return "no_question_mark"
+    if LATIN_WORD.search(q):
+        return "latin"
+    if not (3 <= len(q.split()) <= 35) or kn_letters(q) < 6:
+        return "length"
+    if any(d in q for d in DANGLING):
+        return "dangling_reference"
+    return None
+
+
+# --------------------------------------------------------------------------------------
+# Eval-set filter
+# --------------------------------------------------------------------------------------
+class EvalSet:
+    def __init__(self, prompts: List[str]):
+        self.items = [set(TOKEN.findall(norm(p))) for p in prompts if p and p.strip()]
+        self.items = [t for t in self.items if t]
+
+    @classmethod
+    def load(cls, path: Optional[str]) -> "EvalSet":
+        prompts: List[str] = []
+        if path:
+            p = Path(path)
+            raw = p.read_text(encoding="utf-8")
+
+            def pick(o):
+                if isinstance(o, str):
+                    return [o]
+                if isinstance(o, dict):
+                    for k in ("prompt", "user", "question", "input", "text"):
+                        if isinstance(o.get(k), str):
+                            return [o[k]]
+                    if isinstance(o.get("messages"), list) and o["messages"]:
+                        return [m.get("content", "") for m in o["messages"] if m.get("role") == "user"]
+                    return [v for v in (pick(x) for x in o.values() if isinstance(x, (list, dict))) for v in v]
+                if isinstance(o, list):
+                    return [s for x in o for s in pick(x)]
+                return []
+            try:
+                prompts = pick(json.loads(raw))
+            except json.JSONDecodeError:
+                for line in raw.splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        prompts.extend(pick(json.loads(line)))
+                    except json.JSONDecodeError:
+                        prompts.append(line)
+            LOG.info("Loaded %d eval prompts from %s", len(prompts), path)
+        return cls(prompts)
+
+    def near(self, text: str) -> bool:
+        ts = set(TOKEN.findall(norm(text)))
+        if not ts:
+            return False
+        for e in self.items:
+            if len(e) >= 2 and e <= ts:          # candidate contains the whole eval prompt
+                return True
+            if len(ts | e) and len(ts & e) / len(ts | e) >= 0.6:
+                return True
+        return False
+
+
+# --------------------------------------------------------------------------------------
+# Bank construction
+# --------------------------------------------------------------------------------------
+EXPAND_SPECS = [  # (kind, pool, topics, extra instruction)
+    ("advice", "behavior", ADVICE_TOPICS, ""),
+    ("letter", "behavior", LETTER_SITUATIONS, ""),
+    ("smalltalk", "behavior", SMALLTALK_EXPAND_TOPICS, ""),
+    ("codemixed", "codemixed", TECH_TERMS, EXPAND_CODEMIX),
+]
+
+
+def load_passages(path: Optional[str]) -> List[Tuple[str, str]]:
+    out: List[Tuple[str, str]] = []
+    if path and Path(path).exists():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                d = json.loads(line)
+                out.append((str(d.get("id", len(out))), d["text"]))
+    return out
+
+
+def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Task]]:
+    pools: Dict[str, List[Task]] = {"behavior": [], "grounded": [], "multiturn": [], "codemixed": [], "facts": []}
+
+    for i, s in enumerate(REWRITE_SENTENCES):
+        for j, ph in enumerate(REWRITE_PHRASINGS):
+            pools["behavior"].append(mk("behavior", "rewrite", [ph.format(s=s)], f"rw{i}"))
+    for i, s in enumerate(LETTER_SITUATIONS):
+        for ph in LETTER_PHRASINGS:
+            pools["behavior"].append(mk("behavior", "letter", [ph.format(s=s)], f"lt{i}"))
+    for i, t in enumerate(ADVICE_TOPICS):
+        for ph in ADVICE_PHRASINGS:
+            pools["behavior"].append(mk("behavior", "advice", [ph.format(t=t)], f"adv{i}"))
+    for i, c in enumerate(EXPLAIN_CONCEPTS):
+        for ph in EXPLAIN_PHRASINGS:
+            pools["behavior"].append(mk("behavior", "explain", [ph.format(c=c)], f"ex{i}"))
+    for i, s in enumerate(SMALLTALK):
+        pools["behavior"].append(mk("behavior", "smalltalk", [s], f"st{i}"))
+    for i, e in enumerate(TRANSLATE_EN):
+        for ph in TRANSLATE_PHRASINGS:
+            pools["behavior"].append(mk("behavior", "translate", [ph.format(e=e)], f"tr{i}"))
+
+    for i, t in enumerate(TECH_TERMS):
+        for ph in TECH_PHRASINGS:
+            pools["codemixed"].append(mk("codemixed", "codemixed", [ph.format(t=t)], f"tt{i}"))
+    for i, s in enumerate(TECH_SITUATIONS):
+        pools["codemixed"].append(mk("codemixed", "codemixed", [s], f"ts{i}"))
+    for i, code in enumerate(CODE_SNIPPETS):
+        pools["codemixed"].append(mk("codemixed", "code", [f"ಈ code ಏನು ಮಾಡುತ್ತದೆ?\n\n{code}"], f"code{i}"))
+
+    for i, (q, kws) in enumerate(FACTS):
+        for ph in FACT_PHRASINGS:
+            pools["facts"].append(mk("facts", "fact", [ph.format(q=q)], f"fact{i}", expect_any=kws))
+
+    # multi-turn scripts (answers are verified programmatically)
+    for n in NAMES:
+        pools["multiturn"].append(mk("multiturn", "mt_name", [f"ನನ್ನ ಹೆಸರು {n}.", "ನನ್ನ ಹೆಸರು ಏನು?"], f"n:{n}", expect_any=[n]))
+        pools["multiturn"].append(mk("multiturn", "mt_name", [f"ನಮಸ್ಕಾರ, ನಾನು {n}. ನಿಮ್ಮನ್ನು ಭೇಟಿಯಾಗಿ ಸಂತೋಷವಾಯಿತು.",
+                                                              "ನಾನು ಯಾರು ಎಂದು ನಿಮಗೆ ನೆನಪಿದೆಯೇ?"], f"n2:{n}", expect_any=[n]))
+    combos = [(n, c) for n in NAMES for c in CITIES]
+    rng.shuffle(combos)
+    for n, c in combos[:100]:
+        pools["multiturn"].append(mk("multiturn", "mt_name", [
+            f"ನನ್ನ ಹೆಸರು {n}.", f"ನಾನು {c} ನಗರದಲ್ಲಿ ವಾಸಿಸುತ್ತೇನೆ.", "ನನ್ನ ಹೆಸರು ಮತ್ತು ನಾನು ಎಲ್ಲಿ ವಾಸಿಸುತ್ತೇನೆ ಎಂದು ಹೇಳಿ."],
+            f"nc:{n}:{c}", expect_all=[n, c]))
+    for f in FOODS:
+        pools["multiturn"].append(mk("multiturn", "mt_pref", [f"ನನಗೆ {f} ಅಂದ್ರೆ ತುಂಬಾ ಇಷ್ಟ.", "ನನ್ನ ಮೆಚ್ಚಿನ ತಿಂಡಿ ಯಾವುದು ಎಂದು ಹೇಳಿ."], f"p:{f}", expect_any=[f]))
+        pools["multiturn"].append(mk("multiturn", "mt_pref", [f"ನನ್ನ ಮೆಚ್ಚಿನ ಆಹಾರ {f}.", "ನನ್ನ ಮೆಚ್ಚಿನ ಆಹಾರ ಏನು?"], f"p2:{f}", expect_any=[f]))
+    pairs = [(a, b) for a in NAMES for b in NAMES if a != b]
+    rng.shuffle(pairs)
+    for a, b in pairs[:60]:
+        pools["multiturn"].append(mk("multiturn", "mt_fix", [
+            f"ನನ್ನ ಹೆಸರು {a}.", f"ಕ್ಷಮಿಸಿ, ತಪ್ಪಾಗಿ ಹೇಳಿದೆ. ನನ್ನ ಹೆಸರು {b}.", "ಈಗ ನನ್ನ ಹೆಸರು ಏನು?"], f"fix:{a}:{b}", expect_any=[b]))
+    for i, t in enumerate(ADVICE_TOPICS):
+        pools["multiturn"].append(mk("multiturn", "mt_shorten", [ADVICE_PHRASINGS[0].format(t=t), "ಇನ್ನೂ ಚಿಕ್ಕದಾಗಿ ಹೇಳಿ."],
+                                     f"sh{i}", check_shorter=True))
+
+    # passages -> grounded
+    for pid, text in load_passages(args.passages_file):
+        kind, instr = rng.choice(GROUNDED_INSTRUCTIONS)
+        if instr is None:
+            pools["grounded"].append(mk("grounded", "grounded_qa", [], f"g:{pid}", passage=text, gen_question=True))
+        else:
+            pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"g:{pid}", passage=text))
+
+    # teacher-expanded prompts
+    exp_path = Path(args.out_dir) / "expanded_prompts.jsonl"
+    if exp_path.exists():
+        for line in exp_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            pools[d["pool"]].append(mk(d["pool"], d["kind"], [d["prompt"]], f"{d['kind']}:{d['topic']}"))
+
+    # dedupe by first turn, eval-filter single-turn pools
+    dropped = Counter()
+    for pool, tasks in pools.items():
+        seen: Set[str] = set()
+        kept: List[Task] = []
+        for t in tasks:
+            key = "||".join(norm(x) for x in t.turns) + "|" + t.passage[:100]
+            if key in seen:
+                dropped["duplicate"] += 1
+                continue
+            seen.add(key)
+            if pool in ("behavior", "codemixed", "facts") and evalset.near(t.turns[0]):
+                dropped["near_eval"] += 1
+                continue
+            kept.append(t)
+        rng.shuffle(kept)
+        pools[pool] = kept
+    if dropped:
+        LOG.info("Bank filtering dropped: %s", dict(dropped))
+    return pools
+
+
+# --------------------------------------------------------------------------------------
+# Teacher client
+# --------------------------------------------------------------------------------------
+async def detect_server(session: aiohttp.ClientSession, base: str, model: str) -> Tuple[bool, str]:
+    t = aiohttp.ClientTimeout(total=5)
+    try:  # Ollama first: it also serves /v1/models, so check its native endpoint before vLLM's
+        async with session.get(f"{base}/api/tags", timeout=t) as r:
+            if r.status == 200:
+                names = [m.get("name") for m in (await r.json()).get("models", [])]
+                if names and model not in names and f"{model}:latest" not in names:
+                    LOG.warning("Model %s not in Ollama tags: %s", model, names)
+                LOG.info("Detected Ollama at %s", base)
+                return False, model
+    except Exception:
+        pass
+    try:
+        async with session.get(f"{base}/v1/models", timeout=t) as r:
+            if r.status == 200:
+                ids = [m["id"] for m in (await r.json()).get("data", [])]
+                if model not in ids:
+                    if len(ids) == 1:
+                        LOG.warning("Model %s not served; using %s", model, ids[0])
+                        model = ids[0]
+                    else:
+                        raise SystemExit(f"--model {model} not served by vLLM. Available: {ids}")
+                LOG.info("Detected vLLM at %s", base)
+                return True, model
+    except SystemExit:
+        raise
+    except Exception as e:
+        raise SystemExit(f"Cannot reach teacher at {base}: {e}")
+    raise SystemExit(f"Cannot reach teacher at {base}")
+
+
+class Teacher:
+    def __init__(self, session, base, vllm, model, timeout):
+        self.session, self.base, self.vllm, self.model, self.timeout = session, base, vllm, model, timeout
+        self.stats: Counter = Counter()
+        self._warned: Set[str] = set()
+
+    async def chat(self, messages: List[dict], temperature: float, max_tokens: int) -> Tuple[Optional[str], Optional[str]]:
+        # repetition penalty is pinned to 1.0: penalising repeated tokens damages Kannada text
+        if self.vllm:
+            url = f"{self.base}/v1/chat/completions"
+            payload = {"model": self.model, "messages": messages, "temperature": temperature, "top_p": 0.9,
+                       "max_tokens": max_tokens, "repetition_penalty": 1.0}
+        else:
+            url = f"{self.base}/api/chat"
+            payload = {"model": self.model, "messages": messages, "stream": False,
+                       "options": {"temperature": temperature, "top_p": 0.9, "num_predict": max_tokens,
+                                   "repeat_penalty": 1.0}}
+        for attempt in range(3):
+            try:
+                async with self.session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=self.timeout)) as r:
+                    if r.status == 200:
+                        d = await r.json()
+                        if self.vllm:
+                            ch = d["choices"][0]
+                            return ch["message"]["content"] or "", ch.get("finish_reason")
+                        return d.get("message", {}).get("content", ""), d.get("done_reason")
+                    self.stats[f"http_{r.status}"] += 1
+                    if f"http_{r.status}" not in self._warned:
+                        self._warned.add(f"http_{r.status}")
+                        LOG.warning("Teacher HTTP %d: %s", r.status, (await r.text())[:200])
+            except Exception as e:
+                self.stats[f"exc_{type(e).__name__}"] += 1
+                if type(e).__name__ not in self._warned:
+                    self._warned.add(type(e).__name__)
+                    LOG.warning("Teacher request error: %s: %s", type(e).__name__, e)
+            await asyncio.sleep(1 + attempt)
+        return None, None
+
+
+def system_for(task: Task) -> str:
+    key = "grounded" if task.pool == "grounded" else ("codemixed" if task.pool == "codemixed" else task.kind)
+    return SYS_BASE + SYS_ADD.get(key, "")
+
+
+# --------------------------------------------------------------------------------------
+# Generation
+# --------------------------------------------------------------------------------------
+class Scheduler:
+    def __init__(self, queues: Dict[str, List[Task]], quota: Dict[str, int], done: Counter):
+        self.queues, self.quota, self.done = queues, quota, done
+        self.inflight: Counter = Counter()
+        self.halted: Set[str] = set()
+
+    def next(self) -> Optional[Task]:
+        best, best_def = None, 0
+        for pool, q in self.queues.items():
+            d = self.quota.get(pool, 0) - self.done[pool] - self.inflight[pool]
+            if q and d > best_def and pool not in self.halted:
+                best, best_def = pool, d
+        if best is None:
+            return None
+        self.inflight[best] += 1
+        return self.queues[best].pop()
+
+    def idle(self) -> bool:
+        return sum(self.inflight.values()) == 0
+
+
+async def run_task(teacher: Teacher, task: Task, args, evalset: EvalSet, rejects: List[dict]) -> Tuple[Optional[List[dict]], Optional[str]]:
+    system = system_for(task)
+    turns = list(task.turns)
+    if task.gen_question:
+        q = None
+        for _ in range(args.retries + 1):
+            out, finish = await teacher.chat([{"role": "system", "content": QGEN_SYS},
+                                              {"role": "user", "content": f"ಪಠ್ಯ:\n{task.passage}"}], 0.5, 120)
+            if out is None:
+                continue
+            cand = clean(out).splitlines()[0].strip() if clean(out) else ""
+            cand = re.sub(r"^(ಪ್ರಶ್ನೆ\s*[:：]\s*)", "", cand).strip()
+            reason = validate_question(cand) or ("near_eval" if evalset.near(cand) else None)
+            if reason is None:
+                q = cand
+                break
+            teacher.stats[f"qgen:{reason}"] += 1
+        if q is None:
+            return None, "question_generation_failed"
+        turns = [f"ಪಠ್ಯ:\n{task.passage}\n\nಪ್ರಶ್ನೆ: {q}"]
+
+    history: List[dict] = []
+    prev_ans: Optional[str] = None
+    ctx_parts: List[str] = []
+    for i, user in enumerate(turns):
+        final = i == len(turns) - 1
+        ctx_parts.append(user)
+        ctx = "\n".join(ctx_parts)
+        msgs = [{"role": "system", "content": system}] + history + [{"role": "user", "content": user}]
+        ans, reason = None, "http_error"
+        for _ in range(args.retries + 1):
+            out, finish = await teacher.chat(msgs, task.temperature, task.max_tokens)
+            if out is None:
+                reason = "http_error"
+                continue
+            cand = clean(out)
+            reason = validate_turn(cand, finish, task, ctx, passage=task.passage if final else "",
+                                   prev_ans=prev_ans, final=final)
+            if reason is None:
+                ans = cand
+                break
+            teacher.stats[f"retry:{reason}"] += 1
+        if ans is None:
+            if len(rejects) < args.max_reject_log:
+                rejects.append({"task_id": task.tid(), "pool": task.pool, "kind": task.kind, "reason": reason,
+                                "turn": i, "user": user[-400:], "answer": (out or "")[:600]})
+            return None, reason
+        history += [{"role": "user", "content": user}, {"role": "assistant", "content": ans}]
+        prev_ans = ans
+    return history, None
+
+
+def load_jsonl(path: Path) -> List[dict]:
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
+async def cmd_generate(args) -> None:
+    out_dir = Path(args.out_dir)
+    if args.smoke_test:
+        out_dir = out_dir / "smoke"
+        args.target = args.smoke_n
+    out_dir.mkdir(parents=True, exist_ok=True)
+    args.out_dir_main = str(Path(args.out_dir))
+    rng = random.Random(args.seed)
+    evalset = EvalSet.load(args.eval_file)
+    # expanded prompts live in the main out dir even for smoke runs
+    bank_args = argparse.Namespace(**{**vars(args), "out_dir": args.out_dir_main})
+    pools = build_bank(bank_args, rng, evalset)
+
+    raw_path, rej_path = out_dir / "raw.jsonl", out_dir / "rejected.jsonl"
+    raw_rows = load_jsonl(raw_path)
+    done_ids = {r["meta"]["task_id"] for r in raw_rows}
+    if not args.retry_rejected:
+        done_ids |= {r["task_id"] for r in load_jsonl(rej_path)}
+    done: Counter = Counter(r["meta"]["pool"] for r in raw_rows)
+
+    for pool in pools:
+        pools[pool] = [t for t in pools[pool] if t.tid() not in done_ids]
+
+    weights = {"behavior": 0.40, "grounded": 0.25, "multiturn": 0.15, "codemixed": 0.15, "facts": 0.05}
+    avail = {p: w for p, w in weights.items() if pools[p] or done[p]}
+    total_w = sum(avail.values())
+    quota = {}
+    for p, w in avail.items():
+        want = round(args.target * w / total_w)
+        cap = done[p] + len(pools[p])
+        quota[p] = min(want, cap)
+        if cap < want:
+            LOG.warning("Pool %-9s wants %d rows but the bank only supports %d (run `expand`, add topics, or add passages)", p, want, cap)
+    LOG.info("Bank (remaining tasks): %s", {p: len(t) for p, t in pools.items()})
+    LOG.info("Quotas: %s | already accepted: %s", quota, dict(done))
+
+    sched = Scheduler(pools, quota, done)
+    rejects: List[dict] = []
+    outcome: Counter = Counter()
+    reasons: Counter = Counter()
+    pool_reasons: Dict[str, Counter] = {p: Counter() for p in pools}
+    start, written = time.time(), 0
+
+    async with aiohttp.ClientSession() as session:
+        base = f"http://{args.host}:{args.port}"
+        vllm, model = await detect_server(session, base, args.model)
+        teacher = Teacher(session, base, vllm, model, args.timeout)
+        fout = open(raw_path, "a", encoding="utf-8")
+        frej = open(rej_path, "a", encoding="utf-8")
+
+        async def worker() -> None:
+            nonlocal written
+            while True:
+                task = sched.next()
+                if task is None:
+                    if sched.idle():
+                        return
+                    await asyncio.sleep(0.2)
+                    continue
+                try:
+                    msgs, reason = await run_task(teacher, task, args, evalset, rejects)
+                except Exception as e:  # never let one task kill a worker
+                    msgs, reason = None, f"exception_{type(e).__name__}"
+                sched.inflight[task.pool] -= 1
+                if msgs is None:
+                    outcome[f"{task.pool}:rejected"] += 1
+                    reasons[reason] += 1
+                    pool_reasons[task.pool][reason] += 1
+                    acc, rej = outcome[f"{task.pool}:accepted"], outcome[f"{task.pool}:rejected"]
+                    if task.pool not in sched.halted and acc + rej >= args.halt_after and acc / (acc + rej) < 0.10:
+                        sched.halted.add(task.pool)
+                        LOG.error("Halting pool '%s': %d/%d tasks accepted this run. Top reasons: %s. "
+                                  "Check the teacher model/prompt before spending more GPU time.",
+                                  task.pool, acc, acc + rej, pool_reasons[task.pool].most_common(3))
+                    frej.write(json.dumps({"task_id": task.tid(), "pool": task.pool, "kind": task.kind, "reason": reason},
+                                          ensure_ascii=False) + "\n")
+                    while rejects:
+                        frej.write(json.dumps(rejects.pop(0), ensure_ascii=False) + "\n")
+                    frej.flush()
+                    continue
+                row = {"messages": msgs, "meta": {"task_id": task.tid(), "pool": task.pool, "kind": task.kind,
+                                                  "base_id": task.base_id, "teacher": model}}
+                fout.write(json.dumps(row, ensure_ascii=False) + "\n")
+                fout.flush()
+                done[task.pool] += 1
+                outcome[f"{task.pool}:accepted"] += 1
+                written += 1
+                if args.smoke_test:
+                    print("\n" + "=" * 60 + f"\n[{task.pool}/{task.kind}]")
+                    for m in msgs:
+                        print(f"{m['role']:>9}: {m['content'][:500]}")
+                if written % 25 == 0:
+                    LOG.info("accepted %d this run | %.2f rows/s | by pool %s", written,
+                             written / max(time.time() - start, 1), dict(done))
+
+        await asyncio.gather(*[worker() for _ in range(args.workers)])
+        fout.close()
+        frej.close()
+
+    LOG.info("=" * 60)
+    LOG.info("Accepted this run: %d | totals by pool: %s", written, dict(done))
+    LOG.info("Task outcomes: %s", dict(outcome))
+    LOG.info("Final-rejection reasons: %s", dict(reasons))
+    LOG.info("Per-attempt retry/error counters: %s", dict(teacher.stats))
+    LOG.info("Files: %s | %s", raw_path, rej_path)
+
+
+# --------------------------------------------------------------------------------------
+# Prompt expansion
+# --------------------------------------------------------------------------------------
+async def cmd_expand(args) -> None:
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "expanded_prompts.jsonl"
+    existing = load_jsonl(path)
+    seen = {norm(r["prompt"]) for r in existing}
+    topics_extra = json.loads(Path(args.topics_file).read_text(encoding="utf-8")) if args.topics_file else {}
+    evalset = EvalSet.load(args.eval_file)
+    added = Counter()
+    async with aiohttp.ClientSession() as session:
+        base = f"http://{args.host}:{args.port}"
+        vllm, model = await detect_server(session, base, args.model)
+        teacher = Teacher(session, base, vllm, model, args.timeout)
+        sem = asyncio.Semaphore(args.workers)
+        fout = open(path, "a", encoding="utf-8")
+
+        async def one(kind: str, pool: str, topic: str, extra: str) -> None:
+            async with sem:
+                out, _ = await teacher.chat([{"role": "system", "content": EXPAND_SYS},
+                                             {"role": "user", "content": EXPAND_USER.format(topic=topic, k=args.k, extra=extra)}],
+                                            0.8, 900)
+            if not out:
+                return
+            for line in clean(out).splitlines():
+                p = re.sub(r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*", "", line).strip().strip('"“”')
+                words = len(p.split())
+                if not (3 <= words <= 45) or kn_letters(p) < 6:
+                    continue
+                if pool != "codemixed" and LATIN_WORD.search(p):
+                    continue
+                if any(d in p for d in DANGLING) or norm(p) in seen or evalset.near(p):
+                    continue
+                seen.add(norm(p))
+                fout.write(json.dumps({"kind": kind, "pool": pool, "topic": topic, "prompt": p}, ensure_ascii=False) + "\n")
+                fout.flush()
+                added[kind] += 1
+
+        jobs = []
+        for kind, pool, topics, extra in EXPAND_SPECS:
+            for t in list(topics) + topics_extra.get(kind, []):
+                jobs.append(one(kind, pool, t, extra))
+        await asyncio.gather(*jobs)
+        fout.close()
+    LOG.info("Expanded prompts added: %s (file: %s). Read a sample before generating.", dict(added), path)
+
+
+# --------------------------------------------------------------------------------------
+# Passages from Kannada Wikipedia
+# --------------------------------------------------------------------------------------
+def passage_from_article(title: str, text: str) -> Optional[str]:
+    """First clean paragraph, with the article title prepended so the subject is always named."""
+    for p in (x.strip() for x in text.splitlines()):
+        if not (250 <= len(p) <= 1000):
+            continue
+        letters = [c for c in p if c.isalpha()]
+        if not letters or sum(is_kn(c) for c in letters) / len(letters) < 0.85:
+            continue
+        if sum(c.isdigit() or c in "೦೧೨೩೪೫೬೭೮೯" for c in p) / len(p) > 0.1:
+            continue
+        if p.count("|") or p.startswith(("*", "#", "=")):
+            continue
+        return f"{title.strip()}\n{p}"
+    return None
+
+
+def cmd_passages(args) -> None:
+    from datasets import load_dataset  # lazy import
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ds = load_dataset("wikimedia/wikipedia", "20231101.kn", split="train", streaming=True)
+    n = 0
+    with open(out_dir / "passages.jsonl", "w", encoding="utf-8") as f:
+        for item in ds:
+            p = passage_from_article(item.get("title", ""), item.get("text", ""))
+            if p:
+                f.write(json.dumps({"id": item.get("id", n), "text": p}, ensure_ascii=False) + "\n")
+                n += 1
+                if n >= args.n:
+                    break
+    LOG.info("Wrote %d passages to %s (Wikipedia text is CC BY-SA: keep attribution in mind)", n, out_dir / "passages.jsonl")
+
+
+# --------------------------------------------------------------------------------------
+# Finalize
+# --------------------------------------------------------------------------------------
+def cmd_finalize(args) -> None:
+    out_dir = Path(args.out_dir)
+    rows = load_jsonl(out_dir / "raw.jsonl")
+    seen_u: Set[str] = set()
+    seen_a: Set[str] = set()
+    kept, dropped = [], Counter()
+    for r in rows:
+        msgs, pool = r["messages"], r["meta"]["pool"]
+        ukey = "||".join(norm(m["content"]) for m in msgs if m["role"] == "user")
+        if ukey in seen_u:
+            dropped["duplicate_prompt"] += 1
+            continue
+        if pool in ("behavior", "codemixed", "grounded"):
+            akey = " ".join(norm(msgs[-1]["content"]).split()[:12])
+            if akey in seen_a:
+                dropped["duplicate_answer_start"] += 1
+                continue
+            seen_a.add(akey)
+        seen_u.add(ukey)
+        kept.append(r)
+    train, val = [], []
+    for r in kept:
+        h = int(hashlib.md5(r["meta"]["base_id"].encode("utf-8")).hexdigest(), 16) % 1000
+        (val if h < args.val_frac * 1000 else train).append(r)
+    for name, data in (("train_pools.jsonl", train), ("val_pools.jsonl", val)):
+        with open(out_dir / name, "w", encoding="utf-8") as f:
+            for r in data:
+                f.write(json.dumps({"messages": r["messages"]}, ensure_ascii=False) + "\n")
+    per_pool = Counter(r["meta"]["pool"] for r in kept)
+    per_kind = Counter(r["meta"]["kind"] for r in kept)
+    wl = [len(r["messages"][-1]["content"].split()) for r in kept]
+    report = {"raw_rows": len(rows), "kept": len(kept), "dropped": dict(dropped), "train": len(train), "val": len(val),
+              "by_pool": dict(per_pool), "by_kind": dict(per_kind),
+              "answer_words_mean": round(sum(wl) / max(len(wl), 1), 1) if wl else 0}
+    (out_dir / "dataset_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    LOG.info("Finalized: %s", json.dumps(report, ensure_ascii=False))
+    LOG.info("Point train_sft.py --data-dir at %s (it loads train_*.jsonl / val_*.jsonl). "
+             "Keep old data out of that folder.", out_dir)
+
+
+# --------------------------------------------------------------------------------------
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Pool-based Kannada SFT distillation")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def common(p):
+        p.add_argument("--out-dir", default=str(DEFAULT_DIR))
+        p.add_argument("--host", default="localhost")
+        p.add_argument("--port", type=int, default=11434, help="11434 = Ollama, 8000 = vLLM")
+        p.add_argument("--model", default="gemma3:27b", help="Ollama tag or the exact vLLM model name")
+        p.add_argument("--workers", type=int, default=4)
+        p.add_argument("--timeout", type=int, default=120)
+        p.add_argument("--eval-file", default=None, help="eval prompts to keep out of training data")
+        p.add_argument("--seed", type=int, default=42)
+
+    g = sub.add_parser("generate")
+    common(g)
+    g.add_argument("--target", type=int, default=3000)
+    g.add_argument("--passages-file", default=None)
+    g.add_argument("--retries", type=int, default=1, help="extra samples per turn on validation failure")
+    g.add_argument("--retry-rejected", action="store_true")
+    g.add_argument("--max-reject-log", type=int, default=3000)
+    g.add_argument("--halt-after", type=int, default=40, help="stop a pool if <10%% of its first N tasks pass")
+    g.add_argument("--smoke-test", action="store_true")
+    g.add_argument("--smoke-n", type=int, default=30)
+
+    e = sub.add_parser("expand")
+    common(e)
+    e.add_argument("--k", type=int, default=8, help="prompts requested per topic")
+    e.add_argument("--topics-file", default=None, help='JSON like {"advice": ["topic", ...], "codemixed": [...]}')
+
+    pa = sub.add_parser("passages")
+    pa.add_argument("--out-dir", default=str(DEFAULT_DIR))
+    pa.add_argument("--n", type=int, default=1500)
+
+    f = sub.add_parser("finalize")
+    f.add_argument("--out-dir", default=str(DEFAULT_DIR))
+    f.add_argument("--val-frac", type=float, default=0.04)
+
+    args = ap.parse_args()
+    try:
+        if args.cmd == "generate":
+            asyncio.run(cmd_generate(args))
+        elif args.cmd == "expand":
+            asyncio.run(cmd_expand(args))
+        elif args.cmd == "passages":
+            cmd_passages(args)
+        else:
+            cmd_finalize(args)
+    except KeyboardInterrupt:
+        LOG.info("Interrupted. Accepted rows are already on disk; rerun the same command to resume.")
+
+
+if __name__ == "__main__":
+    main()

@@ -15,6 +15,7 @@ data/cleaned/
 data/deduped/
 data/cpt/
 data/sft/
+data/sft_pools/
 
 # Training logs
 *.log

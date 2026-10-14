@@ -14,6 +14,11 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import os
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
+
 from pathlib import Path
 
 import torch
@@ -79,7 +84,7 @@ def main() -> None:
 
     model = AutoModelForCausalLM.from_pretrained(
         args.model_path,
-        torch_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+        torch_dtype=torch.float32,
         trust_remote_code=True,
         device_map="auto"
     )
@@ -97,13 +102,15 @@ def main() -> None:
     if not train_files:
         raise ValueError(f"No train_*.jsonl files found in {data_dir}. Run the data generation scripts first!")
 
+    data_files = {"train": [str(f) for f in train_files]}
+    if val_files:
+        data_files["validation"] = [str(f) for f in val_files]
+
     raw_datasets = load_dataset(
         "json",
-        data_files={
-            "train": [str(f) for f in train_files],
-            "validation": [str(f) for f in val_files] if val_files else None
-        },
+        data_files=data_files,
     )
+    has_val = "validation" in raw_datasets
 
     collator = ChatMLDataCollator(
         tokenizer=tokenizer,
@@ -126,12 +133,11 @@ def main() -> None:
         learning_rate=args.learning_rate,
         lr_scheduler_type="cosine",
         num_train_epochs=args.num_train_epochs,
-        warmup_ratio=args.warmup_ratio,
         logging_steps=args.logging_steps,
-        eval_strategy="epoch",  
+        eval_strategy="epoch" if has_val else "no",  
         save_strategy="epoch",
         save_total_limit=3,
-        load_best_model_at_end=True,
+        load_best_model_at_end=has_val,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
         bf16=torch.cuda.is_bf16_supported(),
