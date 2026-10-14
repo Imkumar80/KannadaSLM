@@ -512,8 +512,8 @@ EXPAND_SPECS = [  # (kind, pool, topics, extra instruction)
     ("translate", "behavior", TRANSLATE_EN,
      "English sentence ಅನ್ನು prompt ನಲ್ಲಿ ಉಳಿಸಿ, ಅದನ್ನು ಕನ್ನಡಕ್ಕೆ ಅನುವಾದಿಸಲು ಕೇಳಿ. English text ಈ task ಗೆ ಉದ್ದೇಶಿತವಾಗಿದೆ."),
     ("codemixed", "codemixed", TECH_TERMS + TECH_SITUATIONS, EXPAND_CODEMIX),
-    ("code", "codemixed", CODE_SNIPPETS,
-     "ಕೋಡ್ snippet ಅನ್ನು prompt ನಲ್ಲಿ ಸೇರಿಸಿ; ಅದರ ಕಾರ್ಯ, ದೋಷ ಅಥವಾ ಸರಿಪಡಿಸುವಿಕೆ ಬಗ್ಗೆ ಕನ್ನಡ/ಸ್ವಾಭಾವಿಕ code-mixed ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ."),
+    ("code", "codemixed", ["Python for loops", "Python exceptions", "SQL joins", "SQL filtering", "JavaScript arrays", "JavaScript promises", "Git merge conflicts", "Docker containers", "REST API requests", "JSON parsing", "pandas data frames", "HTTP status codes"],
+     "ಪ್ರತಿ prompt code snippet ಅಥವಾ error message ಬಗ್ಗೆ ಕೇಳುವ ನೈಸರ್ಗಿಕ code-mixed ಪ್ರಶ್ನೆಯಾಗಿರಲಿ. Prompt ಒಂದೇ ಸಾಲಿನಲ್ಲಿ ಇರಲಿ; code ಅನ್ನು inline ಆಗಿ ಮಾತ್ರ ಸೇರಿಸಿ."),
     ("mt_followup", "multiturn", MULTITURN_TOPICS,
      "ಪ್ರತಿ ಸಾಲು JSON string array ಆಗಿರಲಿ: 2–4 user turns. ಎಲ್ಲ turns ಕನ್ನಡದಲ್ಲಿರಲಿ. ನಂತರದ turn ಹಿಂದಿನ ಸಂಭಾಷಣೆಯನ್ನು ಅವಲಂಬಿಸಿರಲಿ. Assistant ಉತ್ತರಗಳನ್ನು ಸೇರಿಸಬೇಡಿ."),
 ]
@@ -592,6 +592,16 @@ def build_bank(args, rng: random.Random, evalset: EvalSet) -> Dict[str, List[Tas
             pools["grounded"].append(mk("grounded", "grounded_qa", [], f"g:{pid}", passage=text, gen_question=True))
         else:
             pools["grounded"].append(mk("grounded", kind, [f"ಪಠ್ಯ:\n{text}\n\n{instr}"], f"g:{pid}", passage=text))
+
+        # Passage-backed factual extraction scales the facts pool without inventing
+        # answer keys. The passage is included in the user turn and checked by
+        # grounding_score() plus numeric consistency in validate_turn().
+        title = text.splitlines()[0].strip() if text.splitlines() else "ಈ ವಿಷಯ"
+        pools["facts"].append(mk(
+            "facts", "grounded_qa",
+            [f"ಪಠ್ಯ:\n{text}\n\nಕೊಟ್ಟಿರುವ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಆಧರಿಸಿ {title} ಕುರಿತು ಒಂದು ಮುಖ್ಯ ಸಂಗತಿಯನ್ನು ಚಿಕ್ಕದಾಗಿ ತಿಳಿಸಿ."],
+            f"factpassage:{pid}", passage=text
+        ))
 
     # teacher-expanded prompts
     exp_path = Path(args.out_dir) / "expanded_prompts.jsonl"
@@ -706,7 +716,7 @@ class Teacher:
 
 
 def system_for(task: Task) -> str:
-    key = "grounded" if task.pool == "grounded" else ("codemixed" if task.pool == "codemixed" else task.kind)
+    key = "grounded" if task.pool == "grounded" or task.passage else ("codemixed" if task.pool == "codemixed" else task.kind)
     return SYS_BASE + SYS_ADD.get(key, "")
 
 
