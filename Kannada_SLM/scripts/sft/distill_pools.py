@@ -1025,7 +1025,7 @@ async def cmd_expand(args) -> None:
 
             for line in clean(out).splitlines():
                 if kind.startswith("mt_"):
-                    candidate = re.sub(r"^\\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line.strip())
+                    candidate = re.sub(r"^\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line.strip())
                     try:
                         turns = json.loads(candidate)
                     except json.JSONDecodeError:
@@ -1052,12 +1052,12 @@ async def cmd_expand(args) -> None:
                     fout.write(json.dumps(
                         {"kind": kind, "pool": pool, "topic": topic, "turns": turns, "prompt": turns[0]},
                         ensure_ascii=False
-                    ) + "\\n")
+                    ) + "\n")
                     fout.flush()
                     added[kind] += 1
                     continue
 
-                p = re.sub(r"^\\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line).strip().strip('"“”')
+                p = re.sub(r"^\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line).strip().strip('"“”')
                 words = len(p.split())
                 if not (3 <= words <= 45) or kn_letters(p) < 6:
                     skipped[f"{kind}:length_or_language"] += 1
@@ -1080,7 +1080,7 @@ async def cmd_expand(args) -> None:
                 fout.write(json.dumps(
                     {"kind": kind, "pool": pool, "topic": topic, "prompt": p},
                     ensure_ascii=False
-                ) + "\\n")
+                ) + "\n")
                 fout.flush()
                 added[kind] += 1
 
