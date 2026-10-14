@@ -972,6 +972,9 @@ async def cmd_generate(args) -> None:
 # Prompt expansion
 # --------------------------------------------------------------------------------------
 async def cmd_expand(args) -> None:
+    if args.k < 1 or args.rounds < 1 or args.workers < 1:
+        raise SystemExit("--k, --rounds, and --workers must all be >= 1")
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "expanded_prompts.jsonl"
@@ -984,9 +987,15 @@ async def cmd_expand(args) -> None:
             seen.add("||".join(norm(str(t)) for t in row["turns"]))
         elif isinstance(row.get("prompt"), str):
             seen.add(norm(row["prompt"]))
+
     topics_extra = json.loads(Path(args.topics_file).read_text(encoding="utf-8")) if args.topics_file else {}
+    if not isinstance(topics_extra, dict):
+        raise SystemExit("--topics-file must contain a JSON object mapping task kinds to topic arrays")
     evalset = EvalSet.load(args.eval_file)
     added = Counter()
+    skipped = Counter()
+    topic_jobs = 0
+
     async with aiohttp.ClientSession() as session:
         base = f"http://{args.host}:{args.port}"
         vllm, model = await detect_server(session, base, args.model)
@@ -994,61 +1003,126 @@ async def cmd_expand(args) -> None:
         sem = asyncio.Semaphore(args.workers)
         fout = open(path, "a", encoding="utf-8")
 
-        async def one(kind: str, pool: str, topic: str, extra: str) -> None:
+        async def one(kind: str, pool: str, topic: str, extra: str, round_index: int) -> None:
             prompt_template = EXPAND_MULTITURN_USER if kind.startswith("mt_") else EXPAND_USER
+            round_hint = ""
+            if round_index > 0:
+                round_hint = (
+                    f" ಈ ಬ್ಯಾಚ್ ಸುತ್ತು {round_index + 1}. ಹಿಂದಿನ ಸಾಮಾನ್ಯ ಪದಪ್ರಯೋಗಗಳನ್ನು ಮರುಬಳಕೆ ಮಾಡದೇ, "
+                    "ಬೇರೆ ನೈಜ ಸಂದರ್ಭಗಳು, ವಾಕ್ಯ ರಚನೆಗಳು ಮತ್ತು ಪದಪ್ರಯೋಗಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+                )
             async with sem:
                 out, _ = await teacher.chat(
                     [{"role": "system", "content": EXPAND_SYS},
-                     {"role": "user", "content": prompt_template.format(topic=topic, k=args.k, extra=extra)}],
-                    0.8, 1800 if kind.startswith("mt_") else 1200
+                     {"role": "user", "content": prompt_template.format(
+                         topic=topic, k=args.k, extra=extra + round_hint
+                     )}],
+                    0.8, 2200 if kind.startswith("mt_") else 1400
                 )
             if not out:
+                skipped[f"{kind}:empty_generation"] += 1
                 return
+
             for line in clean(out).splitlines():
                 if kind.startswith("mt_"):
-                    candidate = re.sub(r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*", "", line.strip())
+                    candidate = re.sub(r"^\\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line.strip())
                     try:
                         turns = json.loads(candidate)
                     except json.JSONDecodeError:
+                        skipped[f"{kind}:invalid_json_sequence"] += 1
                         continue
                     if not isinstance(turns, list) or not (2 <= len(turns) <= 4) or not all(isinstance(t, str) for t in turns):
+                        skipped[f"{kind}:invalid_turn_count_or_type"] += 1
                         continue
                     turns = [clean(t) for t in turns]
                     if any(not t or not (3 <= len(t.split()) <= 45) or kn_letters(t) < 6 for t in turns):
+                        skipped[f"{kind}:turn_length_or_language"] += 1
                         continue
                     if any(LATIN_WORD.search(t) for t in turns):
+                        skipped[f"{kind}:latin_in_multiturn"] += 1
                         continue
                     key = "||".join(norm(t) for t in turns)
-                    if key in seen or evalset.near(turns[0]):
+                    if key in seen:
+                        skipped[f"{kind}:duplicate"] += 1
+                        continue
+                    if evalset.near(turns[0]):
+                        skipped[f"{kind}:near_eval"] += 1
                         continue
                     seen.add(key)
-                    fout.write(json.dumps({"kind": kind, "pool": pool, "topic": topic, "turns": turns, "prompt": turns[0]}, ensure_ascii=False) + "\n")
+                    fout.write(json.dumps(
+                        {"kind": kind, "pool": pool, "topic": topic, "turns": turns, "prompt": turns[0]},
+                        ensure_ascii=False
+                    ) + "\\n")
                     fout.flush()
                     added[kind] += 1
                     continue
 
-                p = re.sub(r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*", "", line).strip().strip('"“”')
+                p = re.sub(r"^\\s*(?:[-•*]|[\\d೦-೯]+[.)])\\s*", "", line).strip().strip('"“”')
                 words = len(p.split())
                 if not (3 <= words <= 45) or kn_letters(p) < 6:
+                    skipped[f"{kind}:length_or_language"] += 1
                     continue
-                # English is part of the task, not leakage, for translation/code prompts.
+                # English is intentional input for translation/code tasks.
                 if kind not in {"codemixed", "translate", "code"} and LATIN_WORD.search(p):
+                    skipped[f"{kind}:latin_in_prompt"] += 1
                     continue
-                if any(d in p for d in DANGLING) or norm(p) in seen or evalset.near(p):
+                if any(d in p for d in DANGLING):
+                    skipped[f"{kind}:dangling_reference"] += 1
                     continue
-                seen.add(norm(p))
-                fout.write(json.dumps({"kind": kind, "pool": pool, "topic": topic, "prompt": p}, ensure_ascii=False) + "\n")
+                key = norm(p)
+                if key in seen:
+                    skipped[f"{kind}:duplicate"] += 1
+                    continue
+                if evalset.near(p):
+                    skipped[f"{kind}:near_eval"] += 1
+                    continue
+                seen.add(key)
+                fout.write(json.dumps(
+                    {"kind": kind, "pool": pool, "topic": topic, "prompt": p},
+                    ensure_ascii=False
+                ) + "\\n")
                 fout.flush()
                 added[kind] += 1
 
         jobs = []
-        for kind, pool, topics, extra in EXPAND_SPECS:
-            for t in list(topics) + topics_extra.get(kind, []):
-                jobs.append(one(kind, pool, t, extra))
+        for round_index in range(args.rounds):
+            for kind, pool, topics, extra in EXPAND_SPECS:
+                for topic in list(topics) + topics_extra.get(kind, []):
+                    if not isinstance(topic, str) or not topic.strip():
+                        skipped[f"{kind}:invalid_topic"] += 1
+                        continue
+                    jobs.append(one(kind, pool, topic, extra, round_index))
+        topic_jobs = len(jobs)
         await asyncio.gather(*jobs)
         fout.close()
-    LOG.info("Expanded prompts added: %s (file: %s). Read a sample before generating.", dict(added), path)
 
+    all_rows = load_jsonl(path)
+    totals_by_kind = Counter(
+        row.get("kind", "unknown") for row in all_rows if isinstance(row, dict)
+    )
+    totals_by_pool = Counter(
+        row.get("pool", "unknown") for row in all_rows if isinstance(row, dict)
+    )
+    report = {
+        "teacher_model": model,
+        "endpoint": base,
+        "rounds_requested": args.rounds,
+        "prompts_per_topic_per_round": args.k,
+        "topic_jobs": topic_jobs,
+        "existing_prompt_records_before_run": len(existing),
+        "new_prompt_records_by_kind": dict(added),
+        "skipped_by_reason": dict(skipped),
+        "total_prompt_records_after_run": len(all_rows),
+        "total_by_pool_after_run": dict(totals_by_pool),
+        "total_by_kind_after_run": dict(totals_by_kind),
+        "note": "Prompt bank size is only an upper bound on accepted SFT examples; generation_report.json is the source of truth for pool capacity and accepted teacher outputs.",
+    }
+    (out_dir / "expansion_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    LOG.info("Expanded prompts added: %s", dict(added))
+    LOG.info("Prompt bank totals by pool: %s", dict(totals_by_pool))
+    LOG.info("Expansion report: %s", out_dir / "expansion_report.json")
 
 # --------------------------------------------------------------------------------------
 # Passages from Kannada Wikipedia
@@ -1178,7 +1252,9 @@ def main() -> None:
 
     e = sub.add_parser("expand")
     common(e)
-    e.add_argument("--k", type=int, default=8, help="prompts requested per topic")
+    e.add_argument("--k", type=int, default=8, help="prompts requested per topic per expansion round")
+    e.add_argument("--rounds", type=int, default=1,
+                   help="repeat the topic catalog to increase prompt-bank capacity; inspect expansion_report.json")
     e.add_argument("--topics-file", default=None, help='JSON like {"advice": ["topic", ...], "codemixed": [...]}')
 
     pa = sub.add_parser("passages")
