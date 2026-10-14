@@ -924,7 +924,25 @@ async def cmd_generate(args) -> None:
     LOG.info("Task outcomes: %s", dict(outcome))
     LOG.info("Final-rejection reasons: %s", dict(reasons))
     LOG.info("Per-attempt retry/error counters: %s", dict(teacher.stats))
-    LOG.info("Files: %s | %s", raw_path, rej_path)
+    shortfalls = {p: max(0, desired.get(p, 0) - done[p]) for p in desired}
+    generation_report = {
+        "stage": args.stage,
+        "target": args.target,
+        "desired_pool_quotas": desired,
+        "accepted_by_pool_total": dict(done),
+        "pool_shortfalls": shortfalls,
+        "target_pool_quotas_met": not any(shortfalls.values()),
+        "accepted_this_run": written,
+        "rejected_this_run": dict(outcome),
+        "rejection_reasons": dict(reasons),
+        "remaining_bank_capacity": {p: len(q) for p, q in pools.items()},
+        "teacher_model": model,
+    }
+    (out_dir / "generation_report.json").write_text(
+        json.dumps(generation_report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    LOG.info("Generation report: %s", json.dumps(generation_report, ensure_ascii=False))
+    LOG.info("Files: %s | %s | %s", raw_path, rej_path, out_dir / "generation_report.json")
 
 
 # --------------------------------------------------------------------------------------
