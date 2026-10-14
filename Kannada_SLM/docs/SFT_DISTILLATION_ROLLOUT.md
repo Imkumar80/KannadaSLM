@@ -53,7 +53,7 @@ Use the checked-in starter topic file. Example for vLLM:
 python scripts/sft/distill_pools.py expand \
   --out-dir data/sft_pools \
   --host localhost --port 8000 --model <EXACT_MODEL_ID> \
-  --k 12 --topics-file configs/sft_topic_expansion.json \
+  --k 12 --rounds 2 --topics-file configs/sft_topic_expansion.json \
   --eval-file evaluations/sft_eval_v1.json
 ```
 
@@ -111,7 +111,7 @@ Before each stage, expand the prompt bank and passage bank as necessary. Then ru
 # Add more topics/prompts first if generation_report.json showed any shortage.
 python scripts/sft/distill_pools.py expand \
   --out-dir data/sft_pools --host localhost --port 8000 \
-  --model <EXACT_MODEL_ID> --k 24 \
+  --model <EXACT_MODEL_ID> --k 24 --rounds 3 \
   --topics-file configs/sft_topic_expansion.json \
   --eval-file evaluations/sft_eval_v1.json
 
@@ -138,7 +138,7 @@ python scripts/sft/distill_pools.py generate \
 python scripts/sft/distill_pools.py finalize --out-dir data/sft_pools
 ```
 
-Replace the endpoint arguments for Ollama if needed. If `generation_report.json` shows pool shortfalls, do not interpret a smaller dataset as a completed 10K/30K run. Add topics or passages, rerun expansion/generation, and check the report again. With `--k 24`, the expansion model may truncate outputs; review the accepted-row counts and rejected/remaining capacity instead of assuming the requested count was produced.
+Replace the endpoint arguments for Ollama if needed. If `generation_report.json` shows pool shortfalls, do not interpret a smaller dataset as a completed 10K/30K run. Add topics or passages, rerun expansion/generation, and check the report again. Use `--rounds` to repeat the topic catalog with a different-generation hint. This improves prompt-bank capacity but does not guarantee novelty; deduplication and the expansion report are authoritative. With `--k 24`, the expansion model may truncate outputs; review accepted-row counts and skipped reasons instead of assuming the requested count was produced. For a 30K run, repeat expansion with additional topic files until the capacity report shows enough prompts for the remaining quotas. Do not expect only three rounds to always be sufficient.
 
 ## 9. Outputs
 

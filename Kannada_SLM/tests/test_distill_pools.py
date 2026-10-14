@@ -57,6 +57,16 @@ class DistillationRolloutTests(unittest.TestCase):
         # Metadata and scoring dimensions must not be treated as prompts.
         self.assertFalse(evalset.near("instruction_following conversational_naturalness"))
 
+    def test_multi_round_expansion_options_and_report_are_present(self) -> None:
+        script_path = Path(dp.__file__)
+        source = script_path.read_text(encoding="utf-8")
+        self.assertIn('e.add_argument("--rounds"', source)
+        self.assertIn('"rounds_requested": args.rounds', source)
+        self.assertIn('"expansion_report.json"', source)
+        pattern = r"^\s*(?:[-•*]|[\d೦-೯]+[.)])\s*"
+        self.assertEqual(dp.re.sub(pattern, "", "  1. ಒಂದು ಉದಾಹರಣೆ"), "ಒಂದು ಉದಾಹರಣೆ")
+        self.assertEqual(dp.re.sub(pattern, "", "- ಇನ್ನೊಂದು ಉದಾಹರಣೆ"), "ಇನ್ನೊಂದು ಉದಾಹರಣೆ")
+
     def test_load_jsonl_skips_and_reports_malformed_rows(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sample.jsonl"
