@@ -832,10 +832,21 @@ async def cmd_generate(args) -> None:
 
     raw_path, rej_path = out_dir / "raw.jsonl", out_dir / "rejected.jsonl"
     raw_rows = load_jsonl(raw_path)
-    done_ids = {r["meta"]["task_id"] for r in raw_rows}
+    done_ids = {
+        r["meta"]["task_id"] for r in raw_rows
+        if isinstance(r, dict) and isinstance(r.get("meta"), dict)
+        and isinstance(r["meta"].get("task_id"), str)
+    }
     if not args.retry_rejected:
-        done_ids |= {r["task_id"] for r in load_jsonl(rej_path)}
-    done: Counter = Counter(r["meta"]["pool"] for r in raw_rows)
+        done_ids |= {
+            r["task_id"] for r in load_jsonl(rej_path)
+            if isinstance(r, dict) and isinstance(r.get("task_id"), str)
+        }
+    done: Counter = Counter(
+        r["meta"]["pool"] for r in raw_rows
+        if isinstance(r, dict) and isinstance(r.get("meta"), dict)
+        and isinstance(r["meta"].get("pool"), str)
+    )
 
     for pool in pools:
         pools[pool] = [t for t in pools[pool] if t.tid() not in done_ids]
@@ -955,6 +966,8 @@ async def cmd_expand(args) -> None:
     existing = load_jsonl(path)
     seen = set()
     for row in existing:
+        if not isinstance(row, dict):
+            continue
         if isinstance(row.get("turns"), list):
             seen.add("||".join(norm(str(t)) for t in row["turns"]))
         elif isinstance(row.get("prompt"), str):
@@ -1074,7 +1087,10 @@ def cmd_finalize(args) -> None:
         if not isinstance(r, dict) or not isinstance(r.get("messages"), list) or not isinstance(r.get("meta"), dict):
             dropped["invalid_record_schema"] += 1
             continue
-        msgs, pool = r["messages"], r["meta"].get("pool", "unknown")
+        msgs, pool = r["messages"], r["meta"].get("pool")
+        if not isinstance(pool, str) or not isinstance(r["meta"].get("base_id"), str) or not r["meta"]["base_id"]:
+            dropped["missing_pool_or_base_id"] += 1
+            continue
         if not msgs or any(not isinstance(m, dict) or m.get("role") not in {"user", "assistant", "system"} or not isinstance(m.get("content"), str) for m in msgs):
             dropped["invalid_message_schema"] += 1
             continue
