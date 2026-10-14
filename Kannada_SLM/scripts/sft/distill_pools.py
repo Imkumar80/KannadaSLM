@@ -852,9 +852,10 @@ async def cmd_generate(args) -> None:
         pools[pool] = [t for t in pools[pool] if t.tid() not in done_ids]
 
     desired = allocate_quotas(args.target, weights)
+    bank_capacity = {p: done[p] + len(pools[p]) for p in pools}
     quota = {}
     for p, want in desired.items():
-        cap = done[p] + len(pools[p])
+        cap = bank_capacity[p]
         quota[p] = min(want, cap)
         if cap < want:
             LOG.warning(
@@ -946,7 +947,8 @@ async def cmd_generate(args) -> None:
         "accepted_this_run": written,
         "rejected_this_run": dict(outcome),
         "rejection_reasons": dict(reasons),
-        "remaining_bank_capacity": {p: len(q) for p, q in pools.items()},
+        "available_bank_capacity_total": bank_capacity,
+        "remaining_unscheduled_tasks": {p: len(q) for p, q in pools.items()},
         "teacher_model": model,
     }
     (out_dir / "generation_report.json").write_text(
