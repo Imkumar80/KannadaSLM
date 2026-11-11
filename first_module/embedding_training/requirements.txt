@@ -1,0 +1,8 @@
+torch>=2.4
+transformers>=4.44
+huggingface_hub>=0.26
+numpy>=1.26
+pyarrow>=15
+scipy>=1.12
+soundfile>=0.12
+sentencepiece>=0.2
