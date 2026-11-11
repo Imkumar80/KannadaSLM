@@ -25,12 +25,18 @@ checkpoints/
 lightning_logs/
 
 # ── Large Datasets & Caches ──────────────────────────────────────────────────
-data/
-**/data/
+/data/
+/first_module/data/
+/Kannada_SLM/data/
+/third_module/data/
+/Kannada_SLM/test_10.jsonl
 .hf_cache/
 **/.hf_cache/
+.hf_download_cache/
+**/.hf_download_cache/
 unsloth_compiled_cache/
-*.jsonl
+*.parquet
+*.arrow
 *.csv.gz
 *.tar
 *.tar.gz
@@ -41,7 +47,17 @@ unsloth_compiled_cache/
 *.mp3
 *.flac
 *.ogg
+*.m4a
+*.aac
+*.opus
+*.pcm
+*.mp4
 temp_mic_recording.wav
+
+# First Module source recordings and their label metadata
+/first_module/prosody/manual_dataset/
+/first_module/backchannel/backchannel_dataset/
+/first_module/backchannel/metadata_backchannel.csv
 
 # ── Binaries & Large Dynamic Libraries ───────────────────────────────────────
 *.dll
