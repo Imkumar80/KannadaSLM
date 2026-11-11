@@ -1,5 +1,11 @@
 # Gated Duplex Voice Stack v2 — Pipeline Analysis & Verification Report
 
+> Historical pipeline measurements below describe the earlier live inference
+> implementation and its then-current checkpoint. The separate offline
+> SraVaani embedding fine-tuning completed on 11 November 2026 is documented in
+> [the embedding-training workflow](embedding_training/README.md); it preserves
+> the original checkpoint and is not yet integrated with the live worker.
+
 ## Architecture Overview
 
 The project implements a **three-tier gated duplex voice pipeline** with a shared ring buffer architecture:
@@ -32,7 +38,7 @@ Microphone/WAV Source
 | **EncoderWorker**       | `encoder_worker.py` | Tier-1 understanding layer: SraVaani-1.0 encoding gated by VAD                                  | Acceptable lag                    |
 | **ProsodyWorker**       | `prosody_worker.py` | Tier-2 prosody layer: accumulates full utterance, classifies emotion + dialect at speech-end    | Non-critical (runs at speech-end) |
 | **MockProsodyDetector** | `prosody/infer.py`  | Stand-in detector for testing pipeline plumbing before real models exist                        | N/A                               |
-| **ProsodyDetector**     | `prosody/infer.py`  | Real detector: loads trained SVM models, extracts prosodic features, predicts emotion + dialect | ~50-100ms per utterance           |
+| **ProsodyDetector**     | `prosody/infer.py`  | Loads SVM artifacts when available; live pipeline defaults to the mock because real-audio model artifacts are not evidenced | ~50-100ms per utterance           |
 | **VoiceInputPipeline**  | `pipeline.py`       | Orchestrator: wires buffer, VAD, encoder, prosody together                                      | N/A                               |
 | **SraVaani1Encoder**    | `encoder_worker.py` | Loads local SraVaani-1.0 model, produces embeddings                                             | ~126ms/window (CPU)               |
 | **Config**              | `config.py`         | Central constants (sample rate, hop sizes, ring buffer size)                                    | N/A                               |

@@ -2,14 +2,12 @@
 
 ## What this is
 
-Two independent classical ML classifiers (SVM on hand-engineered
-prosodic features), not a deep model — deliberate, given ~45-100
-total files spread across 5-6 dialects x 5 emotions. That's roughly
-15-20 samples per class, nowhere near enough to train a neural
-network without severe overfitting, but workable for a
-feature-engineered classifier, which is also what the closest
-published precedent (Telugu/Tamil emotional speech, global/local
-prosodic features) used at a similar data scale.
+The intended production design is two independent classical ML classifiers
+(SVM on hand-engineered prosodic features), not a deep model. The current
+`manual_dataset/` folder contains 165 MP3 recordings; another 30 recordings
+are in `../attachments/` and have not been verified as part of the labeled
+dataset. Provenance, labels, and metadata still require an audit. No trained
+real-audio SVM artifacts or real-audio CV results are currently evidenced.
 
 ## Files
 
@@ -60,8 +58,8 @@ label encoders, and `feature_names.json`.
 - **Not proven, and can't be from this environment:** real accuracy on
   actual Kannada dialects and emotions. The synthetic test's ~70-90%
   numbers are meaningless for real speech, they only show the code
-  path works. The moment you run `train.py` on your real 45 (soon
-  ~100) files, that's your first honest accuracy read.
+  path works. A real-audio training run and speaker-disjoint evaluation
+  are still required.
 
 ## Two things worth planning for as your dataset grows
 
