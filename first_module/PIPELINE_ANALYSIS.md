@@ -1,5 +1,11 @@
 # Gated Duplex Voice Stack v2 — Pipeline Analysis & Verification Report
 
+> Historical pipeline measurements below describe the earlier live inference
+> implementation and its then-current checkpoint. The separate offline
+> SraVaani embedding fine-tuning completed on 11 November 2026 is documented in
+> [the embedding-training workflow](embedding_training/README.md); it preserves
+> the original checkpoint and is not yet integrated with the live worker.
+
 ## Architecture Overview
 
 The project implements a **three-tier gated duplex voice pipeline** with a shared ring buffer architecture:
@@ -32,7 +38,7 @@ Microphone/WAV Source
 | **EncoderWorker**       | `encoder_worker.py` | Tier-1 understanding layer: SraVaani-1.0 encoding gated by VAD                                  | Acceptable lag                    |
 | **ProsodyWorker**       | `prosody_worker.py` | Tier-2 prosody layer: accumulates full utterance, classifies emotion + dialect at speech-end    | Non-critical (runs at speech-end) |
 | **MockProsodyDetector** | `prosody/infer.py`  | Stand-in detector for testing pipeline plumbing before real models exist                        | N/A                               |
-| **ProsodyDetector**     | `prosody/infer.py`  | Real detector: loads trained SVM models, extracts prosodic features, predicts emotion + dialect | ~50-100ms per utterance           |
+| **ProsodyDetector**     | `prosody/infer.py`  | Loads SVM artifacts when available; live pipeline defaults to the mock because real-audio model artifacts are not evidenced | ~50-100ms per utterance           |
 | **VoiceInputPipeline**  | `pipeline.py`       | Orchestrator: wires buffer, VAD, encoder, prosody together                                      | N/A                               |
 | **SraVaani1Encoder**    | `encoder_worker.py` | Loads local SraVaani-1.0 model, produces embeddings                                             | ~126ms/window (CPU)               |
 | **Config**              | `config.py`         | Central constants (sample rate, hop sizes, ring buffer size)                                    | N/A                               |
@@ -273,4 +279,4 @@ This is a **three-tier gated duplex voice stack** where:
 - The **gate mechanism** (threading.Event) fans out from VAD to both encoder and prosody workers independently
 - The architecture prioritizes **VAD responsiveness** over encoder/prosody speed, making it suitable for real-time speech detection even if downstream analysis lags behind
 
-The SraVaani-1.0 model is verified as loading locally from `models/SraVaani-1.0` and producing embeddings. The prosody module is verified end-to-end with synthetic data (code correctness). The full pipeline runs end-to-end with all three tiers integrated. Encoder latency measured at 125.76ms per window (cold-start 920ms), approximately 2.6x slower than real-time on CPU. The primary optimization targets are: (1) encoder inference speed (GPU deployment), and (2) training the prosody classifiers on real Kannada recordings once the dataset reaches sufficient size.
+The live SraVaani-1.0 path was verified to load locally and produce embeddings; the separate offline embedding fine-tune is described in the linked workflow and is not connected to that live worker. Prosody validation remains synthetic-only, and production real-audio classifier training is not evidenced. The historical CPU measurement was 125.76 ms per window (920 ms cold start); it is not a measurement of the fine-tuned encoder or current GPU inference. Remaining work includes sustained live-path performance measurement, prosody evaluation on labeled real Kannada audio, and downstream embedding integration.

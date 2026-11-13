@@ -9,3 +9,12 @@ err.txt
 results.txt
 verify_output.txt
 __pycache__/
+
+# Local data, trained models, and generated outputs
+data/
+**/data/
+**/checkpoints/
+**/*.joblib
+models/SraVaani-1.0/model-asr.fp16.ts
+models/SraVaani-1.0/preproc.pt
+models/SraVaani-1.0/tokenizer.model

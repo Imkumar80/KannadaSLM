@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Human-reviewed Kannada semantic pair",
+  "type": "object",
+  "required": [
+    "left_id",
+    "right_id",
+    "relation",
+    "review_status",
+    "annotator_count",
+    "confidence"
+  ],
+  "properties": {
+    "left_id": {"type": "string", "minLength": 1},
+    "right_id": {"type": "string", "minLength": 1},
+    "relation": {
+      "enum": [
+        "same_meaning_different_wording",
+        "semantically_related",
+        "semantically_unrelated",
+        "similar_wording_different_meaning",
+        "negation_or_contextual_contrast"
+      ]
+    },
+    "review_status": {"const": "human_reviewed"},
+    "annotator_count": {"type": "integer", "minimum": 2},
+    "confidence": {"type": "number", "minimum": 0.8, "maximum": 1}
+  },
+  "additionalProperties": false
+}
