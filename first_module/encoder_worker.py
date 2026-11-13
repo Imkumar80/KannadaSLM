@@ -55,6 +55,18 @@ class SraVaaniEncoder(abc.ABC):
         this is what feeds the adapter next).
         """
 
+    def warmup(self) -> None:
+        """
+        Optional: run one dummy forward pass right after load(), before
+        the serving loop starts taking real audio. On GPU this absorbs
+        CUDA kernel compilation and cuDNN's one-time algorithm search —
+        both real, one-time costs that otherwise land on whichever real
+        utterance happens to be first, making it look far slower than
+        every call after it. Default no-op; override if your backend
+        benefits from it (SraVaani1Encoder does, see below).
+        """
+        pass
+
 
 class SraVaani1Encoder(SraVaaniEncoder):
     """
@@ -74,6 +86,12 @@ class SraVaani1Encoder(SraVaaniEncoder):
         import torch
 
         self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        if self._device == "cuda":
+            # SraVaani's window size is fixed (config.SRAVAANI_WINDOW_SAMPLES),
+            # so every call has the same input shape — this lets cuDNN pick
+            # the fastest convolution algorithm for that exact shape after
+            # its one-time benchmark, instead of using a safe generic default.
+            torch.backends.cudnn.benchmark = True
         model_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "models", "SraVaani-1.0"))
         print(f"Loading local SraVaani-1.0 checkpoint from {model_dir} (device: {self._device})...")
 
@@ -104,6 +122,20 @@ class SraVaani1Encoder(SraVaaniEncoder):
             print("SraVaani-1.0 loaded successfully.")
         except Exception as e:
             raise RuntimeError(f"Failed to load local SraVaani-1.0: {e}")
+
+    def warmup(self) -> None:
+        """Run one throwaway forward pass at the real window size, so CUDA
+        kernel compilation and cuDNN's algorithm search happen here, during
+        startup, instead of during the first real speech segment a user
+        produces. This is the single most likely explanation for a first
+        GPU call measuring far slower than every call after it."""
+        if not self._loaded:
+            return
+        dummy = np.zeros(config.SRAVAANI_WINDOW_SAMPLES, dtype=np.int16)
+        try:
+            self.encode_window(dummy)
+        except Exception as e:  # noqa: BLE001
+            print(f"SraVaani-1.0 warmup pass failed (non-fatal, continuing): {e}")
 
     def encode_window(self, audio_window: np.ndarray) -> np.ndarray:
         """
@@ -209,6 +241,23 @@ class EncoderWorker:
         self.samples_hard_dropped = 0   # reactive drops (buffer already overwrote them)
         self._last_overflow_log_time = 0.0
         self._overflow_log_interval_s = 1.0  # log at most once/sec, still counted every time
+        self._latencies_ms = []  # every window's latency — "last_latency_ms" alone hides warm-up spikes and outliers
+
+    def latency_stats(self) -> dict:
+        """Real distribution, not just the last sample. A single 'last
+        latency' number can be a one-off GPU warm-up spike or a lucky fast
+        call — this is what you actually need to judge CPU-vs-GPU claims."""
+        if not self._latencies_ms:
+            return {"count": 0}
+        arr = np.array(self._latencies_ms)
+        return {
+            "count": len(arr),
+            "mean_ms": float(arr.mean()),
+            "median_ms": float(np.median(arr)),
+            "p95_ms": float(np.percentile(arr, 95)),
+            "max_ms": float(arr.max()),
+            "min_ms": float(arr.min()),
+        }
 
     def _throttled_warning(self, msg, *args):
         """Rate-limits console output so a burst of overflow events (e.g. a
@@ -229,6 +278,7 @@ class EncoderWorker:
 
     def start(self):
         self._encoder.load()
+        self._encoder.warmup()
         self._thread.start()
 
     def stop(self):
@@ -289,4 +339,7 @@ class EncoderWorker:
 
             self.windows_encoded += 1
             self.last_latency_ms = latency_ms
+            self._latencies_ms.append(latency_ms)
+            if len(self._latencies_ms) > 2000:  # bounded — this runs indefinitely in production
+                self._latencies_ms.pop(0)
             self._on_embedding(embedding, latency_ms)
