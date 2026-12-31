@@ -55,6 +55,8 @@ Model weights, datasets and checkpoints are not committed. The configs and manif
 
 ### 1. Tokenizer study
 
+> 📝 **Blog post:** [The tokenizer tax on Indic languages: what I learned while building a Kannada SLM](https://medium.com/@kumarrshet701/the-tokenizer-tax-on-indic-languages-what-i-learned-while-building-kannada-slm-2c054fbd1759)
+
 Kannada is expensive for general-purpose tokenizers: most of them split one Kannada word into many byte-level pieces. That makes training slower, uses up the context window and makes generation harder. Before choosing a base model, we measured how many tokens each tokenizer needs for the same Kannada text.
 
 ![Tokens per Kannada word](assets/readme/tokenizer_fertility.png)
