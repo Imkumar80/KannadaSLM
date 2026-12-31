@@ -69,6 +69,36 @@ Kannada is expensive for general-purpose tokenizers: most of them split one Kann
 - Lumma needs about **5× fewer tokens** than Qwen for the same text. This is a cost measure, not a quality measure.
 - Perplexities from different tokenizers can't be compared directly. Lumma predicts roughly a word per token, while Qwen predicts roughly a byte per token.
 
+**More tokenizer charts** (Lumma vs Qwen on the CPT validation set; full write-up in [`tokenizer_deep_dive_report.md`](tokenizer_deep_dive_report.md)):
+
+| Tokens per word, by example word | Tokens per sentence |
+|---|---|
+| ![Word fertility](Kannada_SLM/evaluations/visualization/tokenizer_word_fertility.png) | ![Sentence fertility](Kannada_SLM/evaluations/visualization/tokenizer_sentence_fertility.png) |
+| **Distribution over the validation set** | **Kannada pieces in each vocabulary** |
+| ![Fertility distribution](Kannada_SLM/evaluations/visualization/tokenizer_fertility_distribution.png) | ![Vocabulary coverage](Kannada_SLM/evaluations/visualization/tokenizer_vocab_coverage.png) |
+
+![Tokenizer summary dashboard](Kannada_SLM/evaluations/visualization/tokenizer_summary_dashboard.png)
+
+**Reports and code:**
+- Full benchmark report on 467 real Kannada documents: word fragmentation, document density, register-level analysis, cost implications. [PDF](Kannada_SLM/visualization/kannada_tokenizer_comprehensive_report.pdf) · [HTML](Kannada_SLM/visualization/kannada_tokenizer_comprehensive_report.html) · [earlier study PDF](Kannada_SLM/visualization/kannada_tokenizer_study.pdf)
+- Three-tokenizer comparison: `Kannada_SLM/scripts/multi_tokenizer_comparison.py`. Lumma vs Qwen deep dive: `Kannada_SLM/scripts/evaluation/tokenizer_deep_dive.py`. Charts: `Kannada_SLM/visualization/plot_benchmark.py`.
+- Reproducible benchmark, `Kannada_SLM/scripts/evaluation/benchmark_tokenizers.py`. It feeds the same NFC-normalised, hashed text to each tokenizer with special tokens off, and records:
+  - tokens per document, per word and per character;
+  - how often documents exceed the length limit;
+  - totals by source and by length bucket;
+  - the input hash and tokenizer revisions.
+
+```bash
+cd Kannada_SLM
+python -m scripts.evaluation.benchmark_tokenizers --data <kannada.jsonl> \
+  --lumma-tokenizer FrontiersMind/Lumma-0.6B-Base --lumma-revision b7c0fcf5997614e74d629c5f4991d02b518e7959 \
+  --qwen-tokenizer Qwen/Qwen2.5-1.5B \
+  --output-json evaluations/tokenizer_benchmark/lumma_qwen_kn.json \
+  --output-markdown evaluations/tokenizer_benchmark/lumma_qwen_kn.md
+```
+
+Add `--limit-documents 100` for a quick check; the report then marks itself as a partial sample.
+
 **Decision:** Lumma-0.6B-Base (`FrontiersMind/Lumma-0.6B-Base`, revision `b7c0fcf5`) became the main base model, with Qwen2.5-1.5B kept as a comparison.
 
 > **A tokenizer detail that matters everywhere:** Lumma's tokenizer adds `<|im_start|>` (ID 1) at the front even with `add_special_tokens=False`. So CPT training saw `[BOS, content…, EOS]`. Every evaluator and the SFT collator have to respect this. See `Kannada_SLM/scripts/cpt/tokenization_contract.py`.
@@ -101,7 +131,7 @@ Source: `Kannada_SLM/evaluations/lumma_cpt_200m_v2/README.md`. Greedy decoding, 
 | Tokenizer cost | `scripts/evaluation/benchmark_tokenizers.py` | Same hashed text for every tokenizer |
 | Multi-model comparison | `scripts/evaluation/evaluate_checkpoint_suite.py` | Same data, prompts and decoding across checkpoints |
 
-Some of the newer scripts in this table are still being cleaned up and will be added to the repository later.
+Some of the scripts in this table (the generation diagnostics and the multi-model comparison) are still being cleaned up and will be added to the repository later.
 
 Lower loss and better generation are different things here. Every comparison reports both, and none of the automatic metrics replace review by a fluent Kannada speaker.
 

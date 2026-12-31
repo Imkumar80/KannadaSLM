@@ -24,7 +24,7 @@ This analysis investigates **why** Lumma-0.6B's CPT loss (3.37 / PPL 29.2) lags 
 
 Every Kannada word is encoded in just **2 tokens** by Lumma, but needs **9–20 tokens** with Qwen.
 
-![Word fertility comparison](C:/Users/ug-ise/.gemini/antigravity-ide/brain/5f497796-d98e-451a-a11e-e08e1ee224d0/tokenizer_word_fertility.png)
+![Word fertility comparison](Kannada_SLM/evaluations/visualization/tokenizer_word_fertility.png)
 
 | Word (Romanized) | Lumma | Qwen | Qwen/Lumma |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Every Kannada word is encoded in just **2 tokens** by Lumma, but needs **9–20 
 
 At the sentence level, Qwen uses **3–8x** more tokens than Lumma for identical Kannada text.
 
-![Sentence tokenization comparison](C:/Users/ug-ise/.gemini/antigravity-ide/brain/5f497796-d98e-451a-a11e-e08e1ee224d0/tokenizer_sentence_fertility.png)
+![Sentence tokenization comparison](Kannada_SLM/evaluations/visualization/tokenizer_sentence_fertility.png)
 
 ---
 
@@ -52,7 +52,7 @@ At the sentence level, Qwen uses **3–8x** more tokens than Lumma for identical
 
 The distributions are completely non-overlapping — the two tokenizers live in different worlds.
 
-![Fertility distribution](C:/Users/ug-ise/.gemini/antigravity-ide/brain/5f497796-d98e-451a-a11e-e08e1ee224d0/tokenizer_fertility_distribution.png)
+![Fertility distribution](Kannada_SLM/evaluations/visualization/tokenizer_fertility_distribution.png)
 
 ---
 
@@ -60,13 +60,13 @@ The distributions are completely non-overlapping — the two tokenizers live in 
 
 Lumma has **774 dedicated Kannada tokens** (0.6% of vocab). Qwen has only **14** (~0.009%).
 
-![Vocabulary coverage](C:/Users/ug-ise/.gemini/antigravity-ide/brain/5f497796-d98e-451a-a11e-e08e1ee224d0/tokenizer_vocab_coverage.png)
+![Vocabulary coverage](Kannada_SLM/evaluations/visualization/tokenizer_vocab_coverage.png)
 
 ---
 
 ## Chart 5: Summary Dashboard
 
-![Summary dashboard](C:/Users/ug-ise/.gemini/antigravity-ide/brain/5f497796-d98e-451a-a11e-e08e1ee224d0/tokenizer_summary_dashboard.png)
+![Summary dashboard](Kannada_SLM/evaluations/visualization/tokenizer_summary_dashboard.png)
 
 ---
 
@@ -103,6 +103,6 @@ Lumma has **774 dedicated Kannada tokens** (0.6% of vocab). Qwen has only **14**
 
 ## Files Produced
 
-- Analysis script: [tokenizer_deep_dive.py](file:///c:/Users/ug-ise/Kannada_SLM/Kannada_SLM/scripts/evaluation/tokenizer_deep_dive.py)
-- Full JSON results: [tokenizer_deep_dive_results.json](file:///c:/Users/ug-ise/Kannada_SLM/Kannada_SLM/evaluations/tokenizer_deep_dive_results.json)
-- 5 PNG charts in: [visualization/](file:///c:/Users/ug-ise/Kannada_SLM/Kannada_SLM/evaluations/visualization)
+- Analysis script: [tokenizer_deep_dive.py](Kannada_SLM/scripts/evaluation/tokenizer_deep_dive.py)
+- Full JSON results: [tokenizer_deep_dive_results.json](Kannada_SLM/evaluations/tokenizer_deep_dive_results.json)
+- 5 PNG charts in: [visualization/](Kannada_SLM/evaluations/visualization)
