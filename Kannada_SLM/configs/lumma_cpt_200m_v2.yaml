@@ -1,0 +1,46 @@
+# Versioned fresh-source corpus; remains gated by the strict historical audit.
+model:
+  name: "FrontiersMind/Lumma-0.6B-Base"
+  revision: "b7c0fcf5997614e74d629c5f4991d02b518e7959"
+  base_model_only: true
+  required_model_id: "FrontiersMind/Lumma-0.6B-Base"
+  required_model_revision: "b7c0fcf5997614e74d629c5f4991d02b518e7959"
+  required_train_file: "data/cpt_200m_v2/train.jsonl"
+  required_validation_file: "data/cpt_200m_v2/validation.jsonl"
+  trust_remote_code: true
+  torch_dtype: "bfloat16"
+
+data:
+  train_file: "data/cpt_200m_v2/train.jsonl"
+  validation_file: "data/cpt_200m_v2/validation.jsonl"
+  text_column: "text"
+  require_data_manifest: true
+  required_content_tokens: 200000000
+
+tokenizer:
+  max_length: 1024
+  add_special_tokens: false
+
+training:
+  output_dir: "checkpoints/lumma_cpt_200m_v2"
+  required_output_dir: "checkpoints/lumma_cpt_200m_v2"
+  num_train_epochs: 1.0
+  learning_rate: 2.0e-5
+  lr_scheduler_type: "cosine"
+  warmup_steps: 200
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 4
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: "adamw_torch_fused"
+  gradient_checkpointing: false
+  seed: 42
+  data_seed: 42
+  include_num_input_tokens_seen: "all"
+  bf16: true
+  logging_steps: 100
+  save_steps: 1000
+  eval_steps: 1000
+  save_total_limit: 3
+  report_to: "none"
